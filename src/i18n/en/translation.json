@@ -181,6 +181,19 @@
   },
   "checkout": {
     "title": "Checkout",
+    "placeOrder": "Place order",
+    "submittingOrder": "Placing order...",
+    "orderPlaced": "Order placed",
+    "orderPlacedDescription": "Your order has been submitted successfully.",
+    "orderFailed": "We couldn't place your order. Please try again.",
+    "confirmationTitle": "Order confirmed",
+    "confirmationDescription": "Your order has been confirmed.",
+    "orderStatus": "Order status",
+    "statusConfirmed": "Confirmed",
+    "orderItems": "Order details",
+    "deliveryPromise": "Your order will be delivered within 3 days.",
+    "contactPromise": "We will contact you to coordinate delivery.",
+    "viewOrders": "View order status",
     "emptyCart": "Your Cart is Empty",
     "browseCollections": "Browse Collections",
     "backToCart": "Back to Cart",
@@ -208,6 +221,33 @@
       "favorites": "Favorites",
       "orders": "Orders",
       "logout": "Log Out"
+    },
+    "addresses": {
+      "title": "Your addresses"
+    },
+      "favorites": {
+        "title": "Your favorites"
+      },
+    "orders": {
+      "title": "Your orders",
+      "empty": "You have no orders yet.",
+      "loadFailed": "We couldn't load your orders. Please try again.",
+      "number": "Order #{{id}}",
+      "placedOn": "Placed {{date}}",
+      "status": "Status",
+      "total": "Total",
+      "columns": {
+        "order": "Order",
+        "date": "Date",
+        "items": "Items"
+      },
+      "statuses": {
+        "pending": "Pending",
+        "confirmed": "Confirmed",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled"
+      }
     },
     "heading": "Account Details",
     "name": "Name",

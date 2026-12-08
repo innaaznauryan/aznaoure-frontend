@@ -18,12 +18,12 @@ Backend repo: `aznaoure-backend`.
 | Data Fetching / Caching | TanStack Query (React Query) |
 | Internationalization | i18next + react-i18next (Armenian + English) |
 | SEO | react-helmet-async |
-| Auth | JWT (email/password) + Google OAuth (`@react-oauth/google`) |
-| Notifications | Sonner (toasts) |
+| Authentication | JWT with refresh tokens + Google OAuth |
+| Notifications | Sonner and Radix-based UI toasts |
 | Testing | Vitest + Testing Library |
 | Hosting | Vercel |
 
-The backend is a separate FastAPI + SQLAlchemy + Alembic service (see `aznaoure-backend`).
+The frontend consumes a separate backend API. Configure `VITE_API_URL` to point to that service.
 
 ## Getting Started
 
@@ -31,7 +31,7 @@ The backend is a separate FastAPI + SQLAlchemy + Alembic service (see `aznaoure-
 
 - Node.js 18+
 - npm
-- Access to the backend API (local instance or the hosted dev backend)
+- A running backend API
 
 ### Installation
 
@@ -51,6 +51,15 @@ VITE_FORMSPREE_ENDPOINT=https://formspree.io/f/xxxxxxxx
 VITE_GOOGLE_CLIENT_ID=xxxx...apps.googleusercontent.com
 ```
 
+| Variable | Purpose |
+|---|---|
+| `VITE_CLIENT_URL` | Public frontend origin used for canonical URLs and Open Graph image URLs |
+| `VITE_API_URL` | Backend base URL used by API requests and media URLs |
+| `VITE_FORMSPREE_ENDPOINT` | Formspree endpoint used by the contact form |
+| `VITE_GOOGLE_CLIENT_ID` | Google OAuth web application client ID |
+
+Do not prefix secret Formspree keys or backend credentials in committed files. Only `VITE_` variables explicitly required by the browser belong in this table.
+
 ### Run Locally
 
 ```bash
@@ -61,19 +70,15 @@ The app runs on `http://localhost:8080` by default and expects the backend API t
 
 ## Core Features
 
-### Authentication
-- Email/password and Google OAuth sign-in, with Google accounts linking to existing password accounts by email match.
-
-### Favorites
-- Heart-button overlay on `ProductCard.tsx` to save/unsave products.
-
-### Internationalization (i18n)
-- Full Armenian (Eastern Armenian dialect) and English support via i18next.
-
-### SEO
-- `SEO.tsx` is a reusable component applying per-route dynamic meta tags via `react-helmet-async`.
-- Public pages (home, product, collection pages) get full Open Graph tags + canonical URLs.
-- Auth/account pages are set to `noindex`.
+- Email/password authentication and Google OAuth sign-in
+- Access and refresh-token handling
+- Protected cart, checkout, and profile routes
+- Product browsing, filtering, collections, product details, and pagination
+- Persistent cart and favorites
+- Address management and order history
+- English and Armenian localization
+- Contact form submission through Formspree
+- Dynamic page titles, descriptions, canonical URLs, Open Graph metadata, and noindex metadata
 
 ## Deployment
 

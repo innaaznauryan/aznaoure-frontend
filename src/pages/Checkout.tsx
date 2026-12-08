@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Info } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Info } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,9 +18,18 @@ import {
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useAddresses } from "@/hooks/use-addresses";
+import { createOrder } from "@/api/orders";
+import { useToast } from "@/hooks/use-toast";
 import { getLang } from "@/lib/get-lang.ts";
 import { formatPrice } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface CheckoutFormValues {
   email: string;
@@ -31,6 +40,17 @@ interface CheckoutFormValues {
   city: string;
   zip: string;
   country: string;
+}
+
+interface OrderConfirmationDetails {
+  fullName: string;
+  email: string;
+  phone: string;
+  address: string;
+  items: Array<{ id: string; name: string; quantity: number; lineTotal: number }>;
+  subtotal: number;
+  shippingCost: number;
+  total: number;
 }
 
 const Checkout = () => {
@@ -49,7 +69,10 @@ const Checkout = () => {
   } = useCart();
   const { user, isLoading: isAuthLoading } = useAuth();
   const { addresses, loading: areAddressesLoading } = useAddresses();
+  const { toast } = useToast();
   const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [orderConfirmation, setOrderConfirmation] = useState<OrderConfirmationDetails | null>(null);
   const [formValues, setFormValues] = useState<CheckoutFormValues>({
     email: "",
     phone: "",
@@ -116,6 +139,59 @@ const Checkout = () => {
     updateFormField(field, value);
   };
 
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSubmitting || hasStockIssues || isCheckingAvailability) return;
+
+    const confirmationDetails: OrderConfirmationDetails = {
+      fullName: `${formValues.firstName} ${formValues.lastName}`.trim(),
+      email: formValues.email,
+      phone: formValues.phone,
+      address: [formValues.address, formValues.city, formValues.zip, formValues.country]
+        .filter(Boolean)
+        .join(", "),
+      items: state.items.map((item) => ({
+        id: item.productId,
+        name: item.product.name[lang],
+        quantity: item.quantity,
+        lineTotal: item.product.price * item.quantity,
+      })),
+      subtotal: totalPrice,
+      shippingCost,
+      total: grandTotal,
+    };
+
+    setIsSubmitting(true);
+    try {
+      await createOrder({
+        first_name: formValues.firstName,
+        last_name: formValues.lastName,
+        email: formValues.email,
+        phone: formValues.phone,
+        address: formValues.address,
+        city: formValues.city,
+        zip_code: formValues.zip,
+        country: formValues.country,
+        shipping_cost: shippingCost,
+        items: state.items.map((item) => ({
+          product_id: item.productId,
+          quantity: item.quantity,
+          unit_price: item.product.price,
+        })),
+      });
+      setOrderConfirmation(confirmationDetails);
+      void refetchCart();
+    } catch {
+      toast({
+        title: t("cart.errorTitle"),
+        description: t("checkout.orderFailed"),
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   if (isAuthLoading || isLoading || areAddressesLoading) {
     return (
       <div className="flex justify-center items-center py-16">
@@ -135,7 +211,7 @@ const Checkout = () => {
     );
   }
 
-  if (state.items.length === 0) {
+  if (state.items.length === 0 && !orderConfirmation) {
     return (
       <div className="min-h-screen flex items-center justify-center py-12 sm:py-24 px-4">
         <div className="text-center w-full">
@@ -150,6 +226,82 @@ const Checkout = () => {
 
   return (
     <div className="min-h-screen bg-secondary">
+      <Dialog
+        open={Boolean(orderConfirmation)}
+        onOpenChange={(open) => {
+          if (!open) setOrderConfirmation(null);
+        }}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader className="items-center text-center">
+            <CheckCircle2 aria-hidden="true" className="h-12 w-12 text-primary" />
+            <DialogTitle className="font-serif text-2xl">
+              {t("checkout.confirmationTitle")}
+            </DialogTitle>
+            <DialogDescription>{t("checkout.confirmationDescription")}</DialogDescription>
+          </DialogHeader>
+
+          {orderConfirmation && (
+            <div className="space-y-5">
+              <div className="flex items-center justify-between border-y border-border py-3">
+                <span className="text-sm text-muted-foreground">{t("checkout.orderStatus")}</span>
+                <span className="font-medium text-primary">{t("checkout.statusConfirmed")}</span>
+              </div>
+
+              <section>
+                <h3 className="mb-3 text-sm font-medium">{t("checkout.orderItems")}</h3>
+                <div className="divide-y divide-border border-y border-border">
+                  {orderConfirmation.items.map((item) => (
+                    <div key={item.id} className="flex justify-between gap-4 py-3 text-sm">
+                      <span className="min-w-0 break-words">
+                        {item.name} <span className="text-muted-foreground">× {item.quantity}</span>
+                      </span>
+                      <span className="shrink-0">{formatPrice(item.lineTotal)}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between gap-4">
+                  <span className="text-muted-foreground">{t("cart.subtotal")}</span>
+                  <span>{formatPrice(orderConfirmation.subtotal)}</span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-muted-foreground">{t("cart.shipping")}</span>
+                  <span>
+                    {orderConfirmation.shippingCost === 0
+                      ? t("cart.complimentary")
+                      : formatPrice(orderConfirmation.shippingCost)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4 border-t border-border pt-3 font-medium">
+                  <span>{t("cart.total")}</span>
+                  <span>{formatPrice(orderConfirmation.total)}</span>
+                </div>
+              </div>
+
+              <section className="space-y-1 text-sm">
+                <h3 className="font-medium">{t("checkout.shippingAddress")}</h3>
+                <p>{orderConfirmation.fullName}</p>
+                <p className="text-muted-foreground">{orderConfirmation.address}</p>
+                <p className="text-muted-foreground">{orderConfirmation.email}</p>
+                <p className="text-muted-foreground">{orderConfirmation.phone}</p>
+              </section>
+
+              <div className="space-y-2 border-t border-border pt-4 text-sm">
+                <p>{t("checkout.deliveryPromise")}</p>
+                <p className="text-muted-foreground">{t("checkout.contactPromise")}</p>
+              </div>
+
+              <Button asChild className="w-full">
+                <Link to="/profile/orders">{t("checkout.viewOrders")}</Link>
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="grid lg:grid-cols-2 gap-8 sm:gap-10 lg:gap-12">
           {/* Checkout Form */}
@@ -159,7 +311,7 @@ const Checkout = () => {
           >
             <h1 className="font-serif text-2xl sm:text-3xl mb-6 sm:mb-8">{t("checkout.title")}</h1>
 
-            <form onSubmit={(event) => event.preventDefault()} className="space-y-6 sm:space-y-8">
+            <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
               {/* Contact */}
               <div className="bg-background p-4 sm:p-6 rounded-sm">
                 <h2 className="font-serif text-lg sm:text-xl mb-3 sm:mb-4">{t("checkout.contactInformation")}</h2>
@@ -289,17 +441,25 @@ const Checkout = () => {
               </div>
 
               <Button
-                type="button"
+                type="submit"
                 variant="luxury"
                 size="lg"
                 className="sm:size-xl w-full"
-                disabled
+                disabled={isSubmitting || isCheckingAvailability || hasStockIssues}
               >
-                {t(isCheckingAvailability ? "cart.checkingAvailability" : "cart.orderPlacementUnavailable")}
+                {t(
+                  isCheckingAvailability
+                    ? "cart.checkingAvailability"
+                    : isSubmitting
+                      ? "checkout.submittingOrder"
+                      : "checkout.placeOrder"
+                )}
               </Button>
-              <p className={`text-sm text-center ${hasStockIssues ? "text-destructive" : "text-muted-foreground"}`}>
-                {t(hasStockIssues ? "cart.checkoutBlockedByStock" : "cart.checkoutUnavailableDescription")}
-              </p>
+              {hasStockIssues && (
+                <p className="text-sm text-center text-destructive">
+                  {t("cart.checkoutBlockedByStock")}
+                </p>
+              )}
             </form>
           </motion.div>
 
