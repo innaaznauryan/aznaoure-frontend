@@ -33,15 +33,16 @@ const ProfileFavorites = () => {
       />
 
       {/* Favorites Section */}
-      <section className="py-8 sm:py-12 lg:py-16">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <ProductGrid
-            products={favoriteProducts}
-            loading={loading}
-            error={error}
-          />
-        </div>
-      </section>
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 className="my-6 text-center font-serif text-2xl sm:mb-8 sm:text-3xl">
+          {t("profile.favorites.title")}
+        </h1>
+        <ProductGrid
+          products={favoriteProducts}
+          loading={loading}
+          error={error}
+        />
+      </div>
     </div>
   );
 };

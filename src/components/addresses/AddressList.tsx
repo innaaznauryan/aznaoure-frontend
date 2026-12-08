@@ -52,8 +52,7 @@ export function AddressList() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">{t("address.list.title")}</h2>
+      <div className="flex justify-end">
         <Button size="sm" onClick={() => setModalOpen(true)}>
           <Plus className="h-4 w-4 mr-1" />
           {t("address.list.addNew")}

@@ -26,6 +26,7 @@ import ProfileLayout from './pages/ProfileLayout';
 import ProfileOverview from './pages/ProfileOverview';
 import ProfileFavorites from './pages/ProfileFavorites';
 import ProfileAddresses from "@/pages/ProfileAddresses";
+import ProfileOrders from "@/pages/ProfileOrders";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -58,7 +59,7 @@ const App = () => (
                     <Route index element={<ProfileOverview />} />
                     <Route path="addresses" element={<ProfileAddresses />} />
                     <Route path="favorites" element={<ProfileFavorites />} />
-                    {/*<Route path="orders" element={<>ProfileOrders </>} />*/}
+                    <Route path="orders" element={<ProfileOrders />} />
                   </Route>
                   <Route path="*" element={<NotFound />} />
                   </Routes>

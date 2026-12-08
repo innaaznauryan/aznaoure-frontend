@@ -33,9 +33,9 @@ export default function ProfileLayout() {
             <NavLink to="/profile/favorites" className={linkClass} activeClassName={activeLinkClass}>
               {t("profile.nav.favorites")}
             </NavLink>
-            {/*<NavLink to="/profile/orders" className={linkClass} activeClassName={activeLinkClass}>*/}
-            {/*  {t("profile.nav.orders")}*/}
-            {/*</NavLink>*/}
+            <NavLink to="/profile/orders" className={linkClass} activeClassName={activeLinkClass}>
+              {t("profile.nav.orders")}
+            </NavLink>
             <button
               onClick={logout}
               className="px-4 py-2 text-sm font-sans tracking-widest uppercase text-destructive hover:opacity-70 transition-opacity duration-300"
