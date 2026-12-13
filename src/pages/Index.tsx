@@ -55,7 +55,7 @@ const Index = () => {
             <p className="text-xs font-sans tracking-widest uppercase text-muted-foreground mb-3 sm:mb-4">
               {t("home.subtitle")}
             </p>
-            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-7xl leading-tight mb-4 sm:mb-6">
+            <h1 className="font-serif text-3xl sm:text-4xl md:text-4xl lg:text-6xl leading-tight mb-4 sm:mb-6">
               {t("home.title1")}
               <br />
               <span className="gold-gradient-text">{t("home.title2")}</span>
