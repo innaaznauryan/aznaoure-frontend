@@ -1,12 +1,12 @@
 import { motion } from "framer-motion";
-import { Heart } from "lucide-react";
+import { Heart, LoaderCircle } from "lucide-react";
 import { categories, Product } from "@/lib/products";
 import { formatPrice } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { getLang } from "@/lib/get-lang.ts";
-import { useFavorites } from "@/context/FavoritesContext.tsx";
 import { AddToCartButton } from "@/components/products/AddToCartButton";
+import { useFavoriteToggle } from "@/hooks/use-favorite-toggle";
 
 interface ProductInfoProps {
   product: Product;
@@ -15,7 +15,7 @@ interface ProductInfoProps {
 export const ProductInfo = ({ product }: ProductInfoProps) => {
   const { t, i18n } = useTranslation();
   const lang = getLang(i18n.language);
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isFavorite, favoriteAction, favoriteLabel, handleFavoriteToggle } = useFavoriteToggle(product.id);
 
   const inStock = product.available > 0;
 
@@ -70,16 +70,23 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
           variant="luxuryOutline"
           size="lg"
           className="sm:size-xl sm:flex-shrink-0"
-          onClick={() => toggleFavorite(product.id)}
-          aria-label={t("favorites.save")}
-          title={t("favorites.save")}
+          onClick={() => void handleFavoriteToggle()}
+          disabled={favoriteAction !== null}
+          aria-busy={favoriteAction !== null}
+          aria-label={t(favoriteLabel)}
         >
-          <Heart className={`h-4 w-4 sm:h-5 sm:w-5 ${isFavorite(product.id) ? "fill-rose-500" : ""}`} />
+          {favoriteAction ? (
+            <LoaderCircle className="h-4 w-4 sm:h-5 sm:w-5 animate-spin" />
+          ) : (
+            <Heart className={`h-4 w-4 sm:h-5 sm:w-5 ${isFavorite ? "fill-rose-500" : ""}`} />
+          )}
+          {t(favoriteLabel)}
         </Button>
         <AddToCartButton
           size="lg"
           className="sm:size-xl sm:flex-shrink-0"
           product={product}
+          showLabel
         />
       </div>
     </motion.div>
