@@ -13,20 +13,22 @@ interface AddToCartButtonProps {
   product: Product;
   className?: string;
   size?: "default" | "sm" | "lg";
+  showLabel?: boolean;
 }
 
 export const AddToCartButton = ({
   product,
   className,
   size = "default",
+  showLabel = false,
 }: AddToCartButtonProps) => {
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, isLoading: isAuthLoading, promptSignIn } = useAuth();
   const { toast } = useToast();
-  const [isAdding, setIsAdding] = useState(false);
-  const { addItem, state } = useCart();
+  const [isUpdatingCart, setIsUpdatingCart] = useState(false);
+  const { addItem, removeItem, state } = useCart();
   const isInCart = state.items.some((item) => item.productId === product.id);
   const inStock = product.available > 0;
 
@@ -39,32 +41,36 @@ export const AddToCartButton = ({
       return;
     }
 
-    void handleAddToCart();
+    void handleCartToggle();
   };
 
-  const handleAddToCart = async () => {
+  const handleCartToggle = async () => {
     if (!isAuthenticated) {
       promptSignIn("cart");
       return;
     }
 
-    setIsAdding(true);
+    setIsUpdatingCart(true);
     try {
-      await addItem(product.id);
-      toast({
-        title: t("cart.addedTitle"),
-        description: t("cart.addedDescription"),
-      });
+      if (isInCart) {
+        await removeItem(product.id);
+        toast({ title: t("cart.removedTitle"), description: t("cart.removedDescription") });
+      } else {
+        await addItem(product.id);
+        toast({ title: t("cart.addedTitle"), description: t("cart.addedDescription") });
+      }
     } catch (error) {
       toast({
         title: t("cart.errorTitle"),
-        description: t(error instanceof CartApiError && error.code === "insufficient_stock"
-          ? "cart.stockExceeded"
-          : "cart.addFailed"),
+        description: t(isInCart
+          ? "cart.removeFailed"
+          : error instanceof CartApiError && error.code === "insufficient_stock"
+            ? "cart.stockExceeded"
+            : "cart.addFailed"),
         variant: "destructive",
       });
     } finally {
-      setIsAdding(false);
+      setIsUpdatingCart(false);
     }
   };
 
@@ -75,17 +81,19 @@ export const AddToCartButton = ({
       size={size}
       className={className}
       onClick={handleClick}
-      disabled={inStock && (isAuthLoading || isAdding)}
-      aria-label={t(inStock ? "products.addToCart" : "products.preorder")}
-      title={t(inStock ? "products.addToCart" : "products.preorder")}
+      disabled={inStock && (isAuthLoading || isUpdatingCart)}
+      aria-label={t(!inStock ? "products.preorder" : isInCart ? "products.removeFromCart" : "products.addToCart")}
     >
-      {isAdding ? (
+      {isUpdatingCart ? (
         <LoaderCircle className="h-4 w-4 animate-spin" />
       ) : inStock ? (
         <ShoppingBag className={`h-4 w-4 ${isInCart ? "fill-gold" : ""}`} />
       ) : (
         <CalendarPlus className="h-4 w-4" />
       )}
+      {showLabel && t(isUpdatingCart
+        ? isInCart ? "products.removingFromCart" : "products.addingToCart"
+        : !inStock ? "products.preorder" : isInCart ? "products.removeFromCart" : "products.addToCart")}
     </Button>
   );
 };

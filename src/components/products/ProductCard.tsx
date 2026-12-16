@@ -1,13 +1,13 @@
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Heart } from "lucide-react";
+import { Heart, LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useFavorites } from "@/context/FavoritesContext";
 import { Button } from "@/components/ui/button";
 import { Product, categories } from "@/lib/products";
 import { getLang } from "@/lib/get-lang.ts";
 import { formatPrice } from "@/lib/utils";
 import { AddToCartButton } from "@/components/products/AddToCartButton";
+import { useFavoriteToggle } from "@/hooks/use-favorite-toggle";
 
 interface ProductCardProps {
   product: Product;
@@ -18,7 +18,7 @@ export const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
   const location = useLocation();
   const { t, i18n } = useTranslation();
   const lang = getLang(i18n.language);
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isFavorite, favoriteAction, favoriteLabel, handleFavoriteToggle } = useFavoriteToggle(product.id);
 
   const inStock = product.available > 0;
 
@@ -43,12 +43,17 @@ export const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
           <Button
             type="button"
             variant="luxuryOutline"
-            onClick={() => toggleFavorite(product.id)}
+            onClick={() => void handleFavoriteToggle()}
+            disabled={favoriteAction !== null}
             className="z-10 h-10 w-10 p-2 rounded-full aspect-square bg-background/80 text-black hover:bg-gold hover:text-white transition-colors"
-            aria-label={t("favorites.save")}
-            title={t("favorites.save")}
+            aria-busy={favoriteAction !== null}
+            aria-label={t(favoriteLabel)}
           >
-            <Heart className={`h-4 w-4 ${isFavorite(product.id) ? "fill-rose-500" : ""}`} />
+            {favoriteAction ? (
+              <LoaderCircle className="h-4 w-4 animate-spin" />
+            ) : (
+              <Heart className={`h-4 w-4 ${isFavorite ? "fill-rose-500" : ""}`} />
+            )}
           </Button>
           <AddToCartButton
             product={product}

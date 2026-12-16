@@ -4,7 +4,7 @@ import { fetchFavorites, addFavorite, removeFavorite } from "@/api/favorites.ts"
 
 interface FavoritesContextValue {
   isFavorite: (id: string) => boolean;
-  toggleFavorite: (id: string) => void;
+  toggleFavorite: (id: string) => Promise<"added" | "removed" | null>;
   loading: boolean;
 }
 
@@ -32,37 +32,35 @@ export const FavoritesProvider = ({ children }: { children: ReactNode }) => {
     async (id: string) => {
       if (!user) {
         promptSignIn("favorites");
-        return;
+        return null;
       }
 
       const wasFavorited = favoriteIds.has(id);
-      setFavoriteIds((prev) => {
-        const next = new Set(prev);
-        if (wasFavorited) {
-          next.delete(id);
-        } else {
-          next.add(id);
-        }
-        return next;
-      });
+      if (!wasFavorited) {
+        setFavoriteIds((prev) => new Set(prev).add(id));
+      }
 
       try {
         if (wasFavorited) {
           await removeFavorite(id);
+          setFavoriteIds((prev) => {
+            const next = new Set(prev);
+            next.delete(id);
+            return next;
+          });
         } else {
           await addFavorite(id);
         }
+        return wasFavorited ? "removed" : "added";
       } catch (err) {
-        // roll back on failure
-        setFavoriteIds((prev) => {
-          const next = new Set(prev);
-          if (wasFavorited) {
-            next.add(id);
-          } else {
+        if (!wasFavorited) {
+          setFavoriteIds((prev) => {
+            const next = new Set(prev);
             next.delete(id);
-          }
-          return next;
-        });
+            return next;
+          });
+        }
+        return null;
       }
     },
     [favoriteIds, promptSignIn, user]

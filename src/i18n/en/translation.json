@@ -48,6 +48,13 @@
   },
   "favorites": {
     "save": "Save to favorites",
+    "remove": "Remove from favorites",
+    "saving": "Saving...",
+    "removing": "Removing...",
+    "addedTitle": "Added to favorites",
+    "addedDescription": "The item was added to your favorites.",
+    "removedTitle": "Removed from favorites",
+    "removedDescription": "The item was removed from your favorites.",
     "description": "Sign in or create an account to save your favorites and revisit them anytime.",
     "cancel": "Cancel",
     "signIn": "Sign in"
@@ -135,8 +142,10 @@
     "alsoLike": "You May Also Like",
     "related": "Related Pieces",
     "addToCart": "Add to cart",
+    "removeFromCart": "Remove from cart",
     "preorder": "Preorder",
-    "addingToCart": "Adding..."
+    "addingToCart": "Adding...",
+    "removingFromCart": "Removing..."
   },
   "cart": {
     "signIn": "Sign in",
