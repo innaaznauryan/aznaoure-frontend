@@ -12,6 +12,17 @@ import { formatPrice } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { categories } from "@/lib/products";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export const CartDrawer = () => {
   type PendingAction = { productId: string; action: "decrease" | "increase" | "remove" };
@@ -35,12 +46,17 @@ export const CartDrawer = () => {
   } = useCart();
   const { toast } = useToast();
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
+  const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null);
 
   useEffect(() => {
     if (state.isOpen) void refetchCart();
   }, [refetchCart, state.isOpen]);
 
   const changeQuantity = async (productId: string, quantity: number, action: "decrease" | "increase") => {
+    if (action === "decrease" && quantity <= 0) {
+      setPendingRemoveId(productId);
+      return;
+    }
     setPendingAction({ productId, action });
     try {
       await updateQuantity(productId, quantity);
@@ -74,11 +90,27 @@ export const CartDrawer = () => {
       toast({ title: t("cart.errorTitle"), description: t("cart.removeFailed"), variant: "destructive" });
     } finally {
       setPendingAction(null);
+      setPendingRemoveId(null);
     }
   };
 
   return (
-    <AnimatePresence>
+    <>
+      <AlertDialog open={pendingRemoveId !== null} onOpenChange={(open) => !open && setPendingRemoveId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("cart.removeConfirmTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("cart.removeConfirmDescription")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("profile.nav.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => pendingRemoveId && handleRemove(pendingRemoveId)}>
+              {t("cart.remove")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AnimatePresence>
       {state.isOpen && (
         <>
           {/* Overlay */}
@@ -187,18 +219,33 @@ export const CartDrawer = () => {
                               <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
                             )}
                           </button>
-                          <button
-                            disabled={isUpdating}
-                            onClick={() => handleRemove(item.productId)}
-                            className="ml-auto text-muted-foreground hover:text-destructive text-xs sm:text-sm transition-colors"
-                            aria-label={t("cart.removeItem")}
-                          >
-                            {pendingAction?.productId === item.productId && pendingAction.action === "remove" ? (
-                              <LoaderCircle className="h-4 w-4 animate-spin" />
-                            ) : (
-                              t("cart.remove")
-                            )}
-                          </button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <button
+                                disabled={isUpdating}
+                                className="ml-auto text-muted-foreground hover:text-destructive text-xs sm:text-sm transition-colors"
+                                aria-label={t("cart.removeItem")}
+                              >
+                                {pendingAction?.productId === item.productId && pendingAction.action === "remove" ? (
+                                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  t("cart.remove")
+                                )}
+                              </button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>{t("cart.removeConfirmTitle")}</AlertDialogTitle>
+                                <AlertDialogDescription>{t("cart.removeConfirmDescription")}</AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>{t("profile.nav.cancel")}</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleRemove(item.productId)}>
+                                  {t("cart.remove")}
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                         </div>
                       </div>
                     </div>
@@ -276,5 +323,6 @@ export const CartDrawer = () => {
         </>
       )}
     </AnimatePresence>
+    </>
   );
 };

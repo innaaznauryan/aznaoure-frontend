@@ -8,6 +8,17 @@ import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/hooks/use-toast";
 import type { Product } from "@/lib/products";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface AddToCartButtonProps {
   product: Product;
@@ -41,7 +52,20 @@ export const AddToCartButton = ({
       return;
     }
 
+    if (isInCart) return;
     void handleCartToggle();
+  };
+
+  const handleRemove = async () => {
+    setIsUpdatingCart(true);
+    try {
+      await removeItem(product.id);
+      toast({ title: t("cart.removedTitle"), description: t("cart.removedDescription") });
+    } catch {
+      toast({ title: t("cart.errorTitle"), description: t("cart.removeFailed"), variant: "destructive" });
+    } finally {
+      setIsUpdatingCart(false);
+    }
   };
 
   const handleCartToggle = async () => {
@@ -52,21 +76,14 @@ export const AddToCartButton = ({
 
     setIsUpdatingCart(true);
     try {
-      if (isInCart) {
-        await removeItem(product.id);
-        toast({ title: t("cart.removedTitle"), description: t("cart.removedDescription") });
-      } else {
-        await addItem(product.id);
-        toast({ title: t("cart.addedTitle"), description: t("cart.addedDescription") });
-      }
+      await addItem(product.id);
+      toast({ title: t("cart.addedTitle"), description: t("cart.addedDescription") });
     } catch (error) {
       toast({
         title: t("cart.errorTitle"),
-        description: t(isInCart
-          ? "cart.removeFailed"
-          : error instanceof CartApiError && error.code === "insufficient_stock"
-            ? "cart.stockExceeded"
-            : "cart.addFailed"),
+        description: t(error instanceof CartApiError && error.code === "insufficient_stock"
+          ? "cart.stockExceeded"
+          : "cart.addFailed"),
         variant: "destructive",
       });
     } finally {
@@ -74,7 +91,7 @@ export const AddToCartButton = ({
     }
   };
 
-  return (
+  const button = (
     <Button
       type="button"
       variant="luxuryOutline"
@@ -96,4 +113,24 @@ export const AddToCartButton = ({
         : !inStock ? "products.preorder" : isInCart ? "products.removeFromCart" : "products.addToCart")}
     </Button>
   );
+
+  if (isInCart) {
+    return (
+      <AlertDialog>
+        <AlertDialogTrigger asChild>{button}</AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("cart.removeConfirmTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("cart.removeConfirmDescription")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("profile.nav.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleRemove}>{t("cart.remove")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    );
+  }
+
+  return button;
 };

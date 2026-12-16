@@ -176,6 +176,8 @@
     "increaseQuantity": "Increase quantity",
     "removeItem": "Remove item",
     "remove": "Remove",
+    "removeConfirmTitle": "Remove item",
+    "removeConfirmDescription": "Are you sure you want to remove this item from your cart?",
     "subtotal": "Subtotal",
     "shipping": "Shipping",
     "shippingInfo": "Typically delivered within 3 days.",
@@ -229,7 +231,11 @@
       "addresses": "Addresses",
       "favorites": "Favorites",
       "orders": "Orders",
-      "logout": "Log Out"
+      "logout": "Log Out",
+      "logoutConfirmTitle": "Log out",
+      "logoutConfirmDescription": "Are you sure you want to log out?",
+      "logoutConfirm": "Log out",
+      "cancel": "Cancel"
     },
     "addresses": {
       "title": "Your addresses"

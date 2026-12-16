@@ -3,6 +3,17 @@ import { useTranslation } from "react-i18next";
 import { NavLink } from "@/components/ui/nav-link.tsx";
 import SEO from "@/components/SEO.tsx";
 import { useAuth } from "@/context/AuthContext";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function ProfileLayout() {
   const { t } = useTranslation();
@@ -36,12 +47,25 @@ export default function ProfileLayout() {
             <NavLink to="/profile/orders" className={linkClass} activeClassName={activeLinkClass}>
               {t("profile.nav.orders")}
             </NavLink>
-            <button
-              onClick={logout}
-              className="px-4 py-2 text-sm font-sans tracking-widest uppercase text-destructive hover:opacity-70 transition-opacity duration-300"
-            >
-              {t("profile.nav.logout")}
-            </button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <button
+                  className="px-4 py-2 text-sm font-sans tracking-widest uppercase text-destructive hover:opacity-70 transition-opacity duration-300"
+                >
+                  {t("profile.nav.logout")}
+                </button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{t("profile.nav.logoutConfirmTitle")}</AlertDialogTitle>
+                  <AlertDialogDescription>{t("profile.nav.logoutConfirmDescription")}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t("profile.nav.cancel")}</AlertDialogCancel>
+                  <AlertDialogAction onClick={logout}>{t("profile.nav.logoutConfirm")}</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
 
           <main className="flex-1">
