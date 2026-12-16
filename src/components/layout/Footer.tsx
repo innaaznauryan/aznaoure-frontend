@@ -72,8 +72,22 @@ export const Footer = () => {
               {t("navigation.contact")}
             </h3>
             <address className="text-background/70 not-italic space-y-2">
-              <p className="pt-2">(+374) 93 629 370</p>
-              <p>aznaoure@gmail.com</p>
+              <p className="pt-2">
+                <a
+                  href="tel:+37493629370"
+                  className="hover:text-background transition-colors duration-300"
+                >
+                  (+374) 93 629 370
+                </a>
+              </p>
+              <p>
+                <a
+                  href="mailto:aznaoure@gmail.com"
+                  className="hover:text-background transition-colors duration-300"
+                >
+                  aznaoure@gmail.com
+                </a>
+              </p>
             </address>
           </div>
         </div>
