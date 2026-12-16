@@ -54,7 +54,7 @@ export const Header = () => {
             className="absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0"
           >
             <h1>
-              <img src={logo} alt="logo" className="w-40 object-cover"/>
+              <img src={logo} alt="logo" className="w-32 object-cover sm:w-40"/>
             </h1>
           </Link>
 

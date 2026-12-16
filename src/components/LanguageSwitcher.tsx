@@ -11,7 +11,7 @@ const LanguageSwitcher = () => {
   const currentLang = i18n.language;
 
   return (
-    <div className="flex gap-2">
+    <div className="flex gap-1 sm:gap-2">
       {languages.map(({ code, label }) => {
         const isActive = currentLang.startsWith(code);
 
@@ -21,7 +21,7 @@ const LanguageSwitcher = () => {
             size="sm"
             variant="ghost"
             onClick={() => i18n.changeLanguage(code)}
-            className={isActive ? "outline outline-primary pointer-events-none" : ""}
+            className={`px-2 text-xs sm:px-3 sm:text-sm ${isActive ? "outline outline-primary pointer-events-none" : ""}`}
           >
             {label}
           </Button>
