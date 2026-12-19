@@ -60,7 +60,9 @@ export function AddressList() {
       </div>
 
       {addresses.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{t("address.list.empty")}</p>
+        <p className="border-y border-border py-8 text-center text-muted-foreground">
+          {t("address.list.empty")}
+        </p>
       ) : (
         <ul className="space-y-3">
           {addresses.map((addr: Address) => (

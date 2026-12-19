@@ -43,11 +43,9 @@ export const ProductGrid = ({
       </div>
 
       {products.length === 0 && (
-        <div className="text-center py-12 sm:py-16">
-          <p className="text-muted-foreground text-base sm:text-lg">
-            {t("products.noProducts")}
-          </p>
-        </div>
+        <p className="border-y border-border py-8 text-center text-muted-foreground">
+          {t("products.noProducts")}
+        </p>
       )}
     </div>
   );
