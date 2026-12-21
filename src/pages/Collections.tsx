@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import SEO from "@/components/SEO";
@@ -13,6 +14,8 @@ import { useProductSearch } from "@/hooks/use-product-search.ts";
 import { usePagination } from "@/hooks/use-pagination.tsx";
 
 const Collections = () => {
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  const marqueeTrackRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated } = useAuth();
   const { t, i18n } = useTranslation();
   const lang = getLang(i18n.language);
@@ -40,6 +43,33 @@ const Collections = () => {
   const displayedProducts = isSearching ? searchResultsFiltered : filteredProducts;
   const isLoading = isSearching ? searchLoading : loading;
   const displayedError = isSearching ? searchError : error;
+
+  useEffect(() => {
+    let previousDistance: number | null = null;
+
+    const updateMarqueeDistance = () => {
+      const marquee = marqueeRef.current;
+      const track = marqueeTrackRef.current;
+      if (!marquee || !track) return;
+
+      const distance = marquee.clientWidth - track.scrollWidth;
+      if (previousDistance !== null && Math.abs(distance - previousDistance) < 1) return;
+
+      previousDistance = distance;
+      const start = Math.min(distance, 0);
+      const end = Math.max(distance, 0);
+
+      track.style.setProperty("--category-start", `${start}px`);
+      track.style.setProperty("--category-end", `${end}px`);
+    };
+
+    updateMarqueeDistance();
+    const resizeObserver = new ResizeObserver(updateMarqueeDistance);
+    if (marqueeRef.current) resizeObserver.observe(marqueeRef.current);
+    if (marqueeTrackRef.current) resizeObserver.observe(marqueeTrackRef.current);
+
+    return () => resizeObserver.disconnect();
+  }, [lang]);
 
   const {
     paginatedItems: currentProducts,
@@ -82,31 +112,33 @@ const Collections = () => {
       {/* Filters */}
       <section className="py-8 sm:py-10 lg:py-12 border-b border-border">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap justify-center gap-2 sm:gap-4">
-            <button
-              onClick={() => handleCategoryChange(null)}
-              aria-pressed={!selectedCategory}
-              className={`px-4 sm:px-6 py-2 text-xs sm:text-sm font-sans tracking-widest uppercase transition-all duration-300 ${
-                !selectedCategory
-                  ? "bg-foreground text-background"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t("collections.all")}
-            </button>
-            {Object.entries(categories).map(([id, category]) => (
+          <div ref={marqueeRef} className="category-marquee">
+            <div ref={marqueeTrackRef} className="category-marquee-track">
               <button
-                key={id}
-                onClick={() => handleCategoryChange(id as Category)}
-                className={`px-4 sm:px-6 py-2 text-xs sm:text-sm font-sans tracking-widest uppercase transition-all duration-300 ${
-                  selectedCategory === id
+                onClick={() => handleCategoryChange(null)}
+                aria-pressed={!selectedCategory}
+                className={`shrink-0 px-4 sm:px-6 py-2 text-xs sm:text-sm font-sans tracking-widest uppercase transition-all duration-300 ${
+                  !selectedCategory
                     ? "bg-foreground text-background"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {category.name[lang]}
+                {t("collections.all")}
               </button>
-            ))}
+              {Object.entries(categories).map(([id, category]) => (
+                <button
+                  key={id}
+                  onClick={() => handleCategoryChange(id as Category)}
+                  className={`shrink-0 px-4 sm:px-6 py-2 text-xs sm:text-sm font-sans tracking-widest uppercase transition-all duration-300 ${
+                    selectedCategory === id
+                      ? "bg-foreground text-background"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {category.name[lang]}
+                </button>
+              ))}
+            </div>
           </div>
           {isAuthenticated && (
             <div className="mt-8">

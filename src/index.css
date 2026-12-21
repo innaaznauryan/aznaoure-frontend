@@ -223,6 +223,54 @@
 }
 
 @layer utilities {
+  .category-marquee {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .category-marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 0.5rem;
+    animation: categoryMarquee 10s linear infinite alternate;
+  }
+
+  .category-marquee:hover .category-marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes categoryMarquee {
+    from {
+      transform: translateX(var(--category-start, 0));
+    }
+    to {
+      transform: translateX(var(--category-end, 0));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .category-marquee {
+      width: 100%;
+      overflow: visible;
+    }
+
+    .category-marquee-track {
+      width: 100%;
+      max-width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      animation: none;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .category-marquee-track {
+      animation: none;
+    }
+  }
+
   .animate-fade-up {
     animation: fadeUp 0.6s var(--transition-elegant) forwards;
   }
