@@ -445,26 +445,26 @@ const Checkout = () => {
                 variant="luxury"
                 size="lg"
                 className="sm:size-xl w-full"
-                disabled
-                // disabled={isSubmitting || isCheckingAvailability || hasStockIssues}
+                // disabled
+                disabled={isSubmitting || isCheckingAvailability || hasStockIssues}
               >
-                {t(isCheckingAvailability ? "cart.checkingAvailability" : "cart.orderPlacementUnavailable")}
-                {/* {t(
+                {/* {t(isCheckingAvailability ? "cart.checkingAvailability" : "cart.orderPlacementUnavailable")} */}
+                {t(
                   isCheckingAvailability
                     ? "cart.checkingAvailability"
                     : isSubmitting
                       ? "checkout.submittingOrder"
                       : "checkout.placeOrder"
-                )} */}
+                )}
               </Button>
-              <p className={`text-sm text-center ${hasStockIssues ? "text-destructive" : "text-muted-foreground"}`}>
+              {/* <p className={`text-sm text-center ${hasStockIssues ? "text-destructive" : "text-muted-foreground"}`}>
                 {t(hasStockIssues ? "cart.checkoutBlockedByStock" : "cart.checkoutUnavailableDescription")}
-              </p>
-              {/* {hasStockIssues && (
+              </p> */}
+              {hasStockIssues && (
                 <p className="text-sm text-center text-destructive">
                   {t("cart.checkoutBlockedByStock")}
                 </p>
-              )} */}
+              )}
             </form>
           </motion.div>
 
