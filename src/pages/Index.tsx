@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { Helmet } from 'react-helmet-async';
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -19,19 +18,12 @@ const Index = () => {
   return (
     <div className="min-h-screen">
       {/* Meta tags */}
-      <Helmet>
-        <title>Aznaoure Art</title>
-        <meta name="description" content="Discover Aznaoure Art - unique, authentic jewelry inspired by Armenian heritage and culture. Shop rings, necklaces, earrings and more, with worldwide shipping." />
-        <meta property="og:title" content="Aznaoure Art" />
-        <meta property="og:description" content="Discover Aznaoure Art - unique, authentic jewelry inspired by Armenian heritage and culture. Shop rings, necklaces, earrings and more, with worldwide shipping." />
-        <meta property="og:image" content="https://aznaoure.com/hero-jewelry.webp" />
-        <meta property="og:url" content="https://aznaoure.com/" />
-        <link rel="canonical" href="https://aznaoure.com/" />
-      </Helmet>
       <SEO
-        title="Aznaoure Art"
-        description="Discover Aznaoure Art - unique, authentic jewelry inspired by Armenian heritage and culture. Shop rings, necklaces, earrings and more, with worldwide shipping."
+        title="Aznaoure Art | Authentic Jewelry"
+        description="Discover Aznaoure Art, an Armenian jewelry brand creating unique, author-designed 925 sterling silver jewelry inspired by Armenian heritage, symbols and stories."
         path="/"
+        image="/hero-jewelry.webp"
+        imageAlt="Aznaoure Art Armenian silver jewelry collection"
       />
 
       {/* Hero Section */}

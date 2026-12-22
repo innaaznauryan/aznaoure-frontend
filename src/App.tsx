@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,23 +12,23 @@ import { SignInPromptModal } from "@/components/auth/SignInPromptModal";
 import { Layout } from "@/components/layout/Layout";
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from "@/components/ScrollToTop.tsx";
-import Index from "./pages/Index";
-import About from "./pages/About";
-import Collections from "./pages/Collections";
-import ProductDetail from "./pages/ProductDetail";
-import Contact from "./pages/Contact";
-import Cart from "./pages/Cart";
-import Checkout from "./pages/Checkout";
-import SignIn from './pages/SignIn';
-import SignUp from './pages/SignUp';
-import ForgotPassword from "@/pages/ForgotPassword";
-import ResetPassword from "@/pages/ResetPassword";
-import ProfileLayout from './pages/ProfileLayout';
-import ProfileOverview from './pages/ProfileOverview';
-import ProfileFavorites from './pages/ProfileFavorites';
-import ProfileAddresses from "@/pages/ProfileAddresses";
-import ProfileOrders from "@/pages/ProfileOrders";
-import NotFound from "./pages/NotFound";
+const Index = lazy(() => import("./pages/Index"));
+const About = lazy(() => import("./pages/About"));
+const Collections = lazy(() => import("./pages/Collections"));
+const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Cart = lazy(() => import("./pages/Cart"));
+const Checkout = lazy(() => import("./pages/Checkout"));
+const SignIn = lazy(() => import('./pages/SignIn'));
+const SignUp = lazy(() => import('./pages/SignUp'));
+const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
+const ProfileLayout = lazy(() => import('./pages/ProfileLayout'));
+const ProfileOverview = lazy(() => import('./pages/ProfileOverview'));
+const ProfileFavorites = lazy(() => import('./pages/ProfileFavorites'));
+const ProfileAddresses = lazy(() => import("@/pages/ProfileAddresses"));
+const ProfileOrders = lazy(() => import("@/pages/ProfileOrders"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
@@ -43,7 +44,8 @@ const App = () => (
               <FavoritesProvider>
                 <ScrollToTop />
                 <Layout>
-                  <Routes>
+                  <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>
+                    <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/collections" element={<Collections />} />
@@ -62,7 +64,8 @@ const App = () => (
                     <Route path="orders" element={<ProfileOrders />} />
                   </Route>
                   <Route path="*" element={<NotFound />} />
-                  </Routes>
+                    </Routes>
+                  </Suspense>
                 </Layout>
                 <SignInPromptModal />
               </FavoritesProvider>

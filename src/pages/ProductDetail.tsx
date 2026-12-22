@@ -1,6 +1,5 @@
 import { useParams, Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import SEO from "@/components/SEO.tsx";
 import { ProductCard } from "@/components/products/ProductCard";
@@ -13,7 +12,7 @@ import { useProduct } from "@/hooks/use-product.ts";
 const ProductDetail = () => {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { getFeaturedProducts, loading: productsLoading, error: productsError } = useProducts();
   const { product, loading: productLoading, error: productError } = useProduct(id);
 
@@ -40,24 +39,75 @@ const ProductDetail = () => {
     <div className="min-h-screen">
       {/* Meta tags */}
       <SEO
-        title={product.name.en}
-        description={product.description.en}
+        title={i18n.language.startsWith("hy") ? product.name.hy : product.name.en}
+        description={i18n.language.startsWith("hy") ? product.description.hy : product.description.en}
         path={`/product/${product.id}`}
         image={product.image}
+        imageAlt={i18n.language.startsWith("hy") ? product.name.hy : product.name.en}
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: i18n.language.startsWith("hy") ? product.name.hy : product.name.en,
+            description: i18n.language.startsWith("hy") ? product.description.hy : product.description.en,
+            image: product.image,
+            sku: product.id,
+            brand: {
+              "@type": "Brand",
+              name: "Aznaoure Art",
+            },
+            offers: {
+              "@type": "Offer",
+              url: `https://aznaoure.com/product/${product.id}`,
+              priceCurrency: "AMD",
+              price: product.price,
+              availability: product.available > 0
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+              itemCondition: "https://schema.org/NewCondition",
+            },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: t("navigation.home"),
+                item: "https://aznaoure.com/",
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: t("navigation.collections"),
+                item: "https://aznaoure.com/collections",
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: i18n.language.startsWith("hy") ? product.name.hy : product.name.en,
+                item: `https://aznaoure.com/product/${product.id}`,
+              },
+            ],
+          },
+        ]}
       />
 
       {/* Breadcrumb */}
-      <div className="bg-secondary py-4">
+      <nav className="bg-secondary py-4" aria-label="Breadcrumb">
         <div className="container mx-auto px-4 lg:px-8">
-          <Link
-            to={`/collections${location.search}`}
-            className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            {t("products.back")}
-          </Link>
+          <ol className="flex items-center gap-2 text-sm text-muted-foreground">
+            <li><Link to="/" className="hover:text-foreground">{t("navigation.home")}</Link></li>
+            <li aria-hidden="true">/</li>
+            <li><Link to={`/collections${location.search}`} className="hover:text-foreground">{t("navigation.collections")}</Link></li>
+            <li aria-hidden="true">/</li>
+            <li className="truncate text-foreground" aria-current="page">
+              {i18n.language.startsWith("hy") ? product.name.hy : product.name.en}
+            </li>
+          </ol>
         </div>
-      </div>
+      </nav>
 
       {/* Product Detail */}
       <section className="py-8 sm:py-12 lg:py-16">
