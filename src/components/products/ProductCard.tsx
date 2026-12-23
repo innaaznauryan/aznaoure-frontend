@@ -30,7 +30,7 @@ export const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
       viewport={{ once: true }}
       className="group"
     >
-      <div className="relative overflow-hidden bg-muted aspect-square mb-4">
+      <div className="relative overflow-hidden bg-muted aspect-[4/3] sm:aspect-[5/4] md:aspect-square mb-1 sm:mb-2 lg:mb-4">
         <Link to={`/product/${product.id}${location.search}`} className="block h-full">
           <img
             src={product.image}
@@ -39,13 +39,13 @@ export const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
           />
           <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors duration-300" />
         </Link>
-        <div className="absolute top-0 right-0 p-2 flex gap-2">
+        <div className="absolute top-0 right-0 p-1 sm:p-1.5 md:p-2 flex gap-1 sm:gap-1.5 md:gap-2">
           <Button
             type="button"
             variant="luxuryOutline"
             onClick={() => void handleFavoriteToggle()}
             disabled={favoriteAction !== null}
-            className="z-10 h-10 w-10 p-2 rounded-full aspect-square bg-background/80 text-black hover:bg-gold hover:text-white transition-colors"
+            className="z-10 h-7 w-7 sm:h-8 sm:w-8 md:h-10 md:w-10 p-1 sm:p-1.5 md:p-2 rounded-full aspect-square bg-background/80 text-black hover:bg-gold hover:text-white transition-colors"
             aria-busy={favoriteAction !== null}
             aria-label={t(favoriteLabel)}
           >
@@ -57,27 +57,27 @@ export const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
           </Button>
           <AddToCartButton
             product={product}
-            className="z-10 h-10 w-10 min-w-10 p-2 rounded-full aspect-square bg-background/80 text-black hover:bg-gold hover:text-white transition-colors"
+            className="z-10 h-7 w-7 min-w-7 sm:h-8 sm:w-8 sm:min-w-8 md:h-10 md:w-10 md:min-w-10 p-1 sm:p-1.5 md:p-2 rounded-full aspect-square bg-background/80 text-black hover:bg-gold hover:text-white transition-colors"
           />
         </div>
         {!inStock && (
-          <div className="absolute top-3 left-3 z-10 px-2 py-1 bg-background/80 text-xs font-medium tracking-wide uppercase">
+          <div className="absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 sm:top-3 sm:left-3 sm:px-2 sm:py-1 bg-background/80 text-[10px] sm:text-xs font-medium tracking-wide uppercase">
             {t("products.outOfStock")}
           </div>
         )}
       </div>
       
-      <div className="space-y-2">
-        <p className="text-xs font-sans tracking-widest uppercase text-muted-foreground">
+      <div className="space-y-1 sm:space-y-2">
+        <p className="hidden sm:block text-xs font-sans tracking-widest uppercase text-muted-foreground">
           {categories[product.category].name[lang]}
         </p>
         <Link to={`/product/${product.id}${location.search}`}>
-          <h3 className="font-serif text-xl group-hover:text-primary transition-colors duration-300">
+          <h3 className="font-serif text-xs sm:text-sm md:text-base lg:text-xl leading-tight group-hover:text-primary transition-colors duration-300">
             {product.name[lang]}
           </h3>
         </Link>
-        <div className="flex items-center justify-between pt-2">
-          <p className="font-sans text-lg">{formatPrice(product.price)}</p>
+        <div className="flex items-center justify-between pt-1 sm:pt-2">
+          <p className="font-sans text-sm sm:text-base lg:text-lg">{formatPrice(product.price)}</p>
         </div>
       </div>
     </motion.article>
