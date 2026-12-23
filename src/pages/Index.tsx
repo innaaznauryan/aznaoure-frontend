@@ -32,6 +32,10 @@ const Index = () => {
   };
 
   useLayoutEffect(() => {
+    // Mobile uses native document scrolling. Section navigation is enabled
+    // only for tablet/desktop layouts where the viewport snapping is intended.
+    if (window.matchMedia("(max-width: 639px)").matches) return;
+
     const root = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const duration = 800;
@@ -39,10 +43,7 @@ const Index = () => {
     let animation = 0;
     let wheelConsumed = false;
     let wheelResetTimer: ReturnType<typeof setTimeout> | undefined;
-    let touchStartY = 0;
-    let touchStartX = 0;
-    let touchStartedInFooter = false;
-    let touchStartedInSnapSection = false;
+    let touchScrollActive = false;
 
     const cancel = () => {
       cancelAnimationFrame(animation);
@@ -179,6 +180,8 @@ const Index = () => {
     };
 
     const onWheel = (event: WheelEvent) => {
+      touchScrollActive = false;
+
       if (
         reduced.matches ||
         event.defaultPrevented ||
@@ -205,47 +208,9 @@ const Index = () => {
       navigate(event.deltaY > 0, () => event.preventDefault());
     };
 
-    const onTouchStart = (event: TouchEvent) => {
-      cancel();
-      const touch = event.changedTouches[0];
-      if (!touch) return;
-      touchStartY = touch.clientY;
-      touchStartX = touch.clientX;
-      touchStartedInFooter = event.target instanceof Element && Boolean(event.target.closest("footer"));
-      touchStartedInSnapSection = event.target instanceof Element && Boolean(event.target.closest(".home-snap-section"));
-    };
-
-    const onTouchMove = (event: TouchEvent) => {
-      if (
-        reduced.matches ||
-        !touchStartedInSnapSection ||
-        touchStartedInFooter ||
-        !event.cancelable
-      ) {
-        return;
-      }
-
-      const touch = event.changedTouches[0];
-      if (!touch) return;
-
-      const deltaY = touchStartY - touch.clientY;
-      const deltaX = touchStartX - touch.clientX;
-      if (Math.abs(deltaY) > Math.abs(deltaX) * 1.25) {
-        event.preventDefault();
-      }
-    };
-
-    const onTouchEnd = (event: TouchEvent) => {
-      if (reduced.matches || animation || touchStartedInFooter || !touchStartedInSnapSection) return;
-
-      const touch = event.changedTouches[0];
-      if (!touch) return;
-
-      const deltaY = touchStartY - touch.clientY;
-      const deltaX = touchStartX - touch.clientX;
-      if (Math.abs(deltaY) < 1 || Math.abs(deltaY) <= Math.abs(deltaX) * 1.25) return;
-
-      navigate(deltaY > 0);
+    const onPointerDown = (event: PointerEvent) => {
+      touchScrollActive = event.pointerType === "touch";
+      if (!touchScrollActive) cancel();
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -269,6 +234,8 @@ const Index = () => {
       const up = upKeys.includes(event.key);
 
       if (!down && !up && event.key !== "Home" && event.key !== "End") return;
+
+      touchScrollActive = false;
 
       if (event.key === "Home") {
         event.preventDefault();
@@ -296,6 +263,7 @@ const Index = () => {
         ? footer.getBoundingClientRect().top + y
         : undefined;
 
+      if (touchScrollActive) return;
       if (footerTop !== undefined && y >= footerTop - inset - 20) return;
 
       for (const section of sections) {
@@ -328,15 +296,12 @@ const Index = () => {
     document.addEventListener("click", onHomeLink, { capture: true, signal });
     window.addEventListener("pageshow", showHero, { signal });
     window.addEventListener("wheel", onWheel, { passive: false, signal });
-    window.addEventListener("touchstart", onTouchStart, { passive: true, signal });
-    window.addEventListener("touchmove", onTouchMove, { passive: false, signal });
-    window.addEventListener("touchend", onTouchEnd, { passive: true, signal });
     window.addEventListener("keydown", onKeyDown, { signal });
     window.addEventListener("scrollend", onScrollEnd, { signal });
 
-    for (const type of ["pointerdown", "resize", "pagehide"] ) {
-      window.addEventListener(type, cancel, { passive: true, signal });
-    }
+    window.addEventListener("pointerdown", onPointerDown, { passive: true, signal });
+    window.addEventListener("resize", cancel, { passive: true, signal });
+    window.addEventListener("pagehide", cancel, { passive: true, signal });
     reduced.addEventListener("change", cancel, { signal });
 
     return () => {

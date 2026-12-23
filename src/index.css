@@ -145,6 +145,8 @@
 
   html {
     scroll-behavior: smooth;
+    background: hsl(var(--foreground));
+    overscroll-behavior-y: none;
   }
 
   @media (min-width: 640px) {

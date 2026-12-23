@@ -16,7 +16,7 @@ function SEO({
   title,
   description,
   path = "/",
-  image = "/hero-jewelry.webp",
+  image = "/hero.webp",
   imageAlt = "Aznaoure Art Armenian silver jewelry",
   noindex = false,
   jsonLd,
