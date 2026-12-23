@@ -327,11 +327,11 @@ const Index = () => {
       <section className="relative min-h-[calc(100vh-4rem)] sm:min-h-[calc(100vh-5rem)] xl:h-[calc(100vh-5rem)] snap-start home-snap-section flex items-center py-20 sm:py-0">
         <div className="absolute inset-0">
           <img
-            src="/hero-jewelry.webp"
+            src="/hero.webp"
             alt="Luxury jewelry"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-[60%_center]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/50 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/80 to-transparent" />
         </div>
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -341,15 +341,15 @@ const Index = () => {
             transition={{ duration: 0.8 }}
             className="max-w-xl"
           >
-            <p className="text-xs font-sans tracking-widest uppercase text-muted-foreground mb-3 sm:mb-4">
+            <p className="text-xs font-sans tracking-widest uppercase mb-3 sm:mb-4">
               {t("home.subtitle")}
             </p>
             <h1 className="font-serif text-3xl sm:text-4xl md:text-4xl lg:text-6xl leading-tight mb-4 sm:mb-6">
-              {t("home.title1")}
+              <span className="gold-gradient-text">{t("home.title1")}</span>
               <br />
-              <span className="gold-gradient-text">{t("home.title2")}</span>
+              {t("home.title2")}
             </h1>
-            <p className="text-muted-foreground text-sm sm:text-base lg:text-lg mb-6 sm:mb-8 leading-relaxed">
+            <p className="w-4/5 sm:w-full text-sm sm:text-base lg:text-lg mb-6 sm:mb-8 leading-relaxed">
               {t("home.description")}
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
