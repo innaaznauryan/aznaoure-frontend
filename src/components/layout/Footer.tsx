@@ -12,7 +12,7 @@ export const Footer = () => {
   const lang = getLang(i18n.language);
 
   return (
-    <footer className="max-h-[100dvh] overflow-y-auto bg-foreground text-background">
+    <footer className="bg-foreground text-background">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8 lg:gap-12">
           {/* Brand */}

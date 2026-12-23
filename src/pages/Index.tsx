@@ -35,13 +35,14 @@ const Index = () => {
     const root = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const duration = 800;
-    const gestureGap = 180;
+    const wheelGestureGap = 250;
     let animation = 0;
-    let lastWheel = -Infinity;
-    let wheelDistance = 0;
     let wheelConsumed = false;
+    let wheelResetTimer: ReturnType<typeof setTimeout> | undefined;
     let touchStartY = 0;
     let touchStartX = 0;
+    let touchStartedInFooter = false;
+    let touchStartedInSnapSection = false;
 
     const cancel = () => {
       cancelAnimationFrame(animation);
@@ -77,6 +78,19 @@ const Index = () => {
       animation = requestAnimationFrame(step);
     };
 
+    const scheduleWheelUnlock = () => {
+      if (wheelResetTimer) clearTimeout(wheelResetTimer);
+
+      wheelResetTimer = setTimeout(() => {
+        if (animation) {
+          scheduleWheelUnlock();
+        } else {
+          wheelConsumed = false;
+          wheelResetTimer = undefined;
+        }
+      }, wheelGestureGap);
+    };
+
     const getSections = () => Array.from(
       document.querySelectorAll<HTMLElement>(".home-snap-section"),
     );
@@ -91,6 +105,9 @@ const Index = () => {
       const inset = window.innerWidth < 640 ? 64 : 80;
       const y = window.scrollY;
       const limit = root.scrollHeight - root.clientHeight;
+      const footerTop = footer
+        ? footer.getBoundingClientRect().top + y
+        : undefined;
 
       for (const section of sections) {
         const rect = section.getBoundingClientRect();
@@ -116,12 +133,12 @@ const Index = () => {
 
         if (nextSection) {
           target = Math.min(target, y + nextSection.getBoundingClientRect().top - inset);
-        } else if (footer) {
-          target = Math.min(target, y + footer.getBoundingClientRect().top - inset);
+        } else if (footerTop !== undefined) {
+          target = Math.min(target, footerTop - inset);
         }
       } else {
-        const footerIsVisible = footer
-          ? y >= footer.offsetTop - inset - 20
+        const footerIsVisible = footerTop !== undefined
+          ? y >= footerTop - inset - 20
           : false;
 
         if (footerIsVisible) {
@@ -176,24 +193,15 @@ const Index = () => {
         return;
       }
 
-      const now = performance.now();
-      if (now - lastWheel > gestureGap) {
-        wheelDistance = 0;
-        wheelConsumed = false;
-      }
-      lastWheel = now;
-
       if (animation || wheelConsumed) {
         event.preventDefault();
         wheelConsumed = true;
+        scheduleWheelUnlock();
         return;
       }
 
-      if (Math.sign(wheelDistance) !== Math.sign(event.deltaY)) wheelDistance = 0;
-      wheelDistance += event.deltaY;
-      if (event.deltaMode === 0 && Math.abs(wheelDistance) < 12) return;
-
       wheelConsumed = true;
+      scheduleWheelUnlock();
       navigate(event.deltaY > 0, () => event.preventDefault());
     };
 
@@ -203,17 +211,39 @@ const Index = () => {
       if (!touch) return;
       touchStartY = touch.clientY;
       touchStartX = touch.clientX;
+      touchStartedInFooter = event.target instanceof Element && Boolean(event.target.closest("footer"));
+      touchStartedInSnapSection = event.target instanceof Element && Boolean(event.target.closest(".home-snap-section"));
     };
 
-    const onTouchEnd = (event: TouchEvent) => {
-      if (reduced.matches || animation) return;
+    const onTouchMove = (event: TouchEvent) => {
+      if (
+        reduced.matches ||
+        !touchStartedInSnapSection ||
+        touchStartedInFooter ||
+        !event.cancelable
+      ) {
+        return;
+      }
 
       const touch = event.changedTouches[0];
       if (!touch) return;
 
       const deltaY = touchStartY - touch.clientY;
       const deltaX = touchStartX - touch.clientX;
-      if (Math.abs(deltaY) < 50 || Math.abs(deltaY) <= Math.abs(deltaX) * 1.25) return;
+      if (Math.abs(deltaY) > Math.abs(deltaX) * 1.25) {
+        event.preventDefault();
+      }
+    };
+
+    const onTouchEnd = (event: TouchEvent) => {
+      if (reduced.matches || animation || touchStartedInFooter || !touchStartedInSnapSection) return;
+
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+
+      const deltaY = touchStartY - touch.clientY;
+      const deltaX = touchStartX - touch.clientX;
+      if (Math.abs(deltaY) < 1 || Math.abs(deltaY) <= Math.abs(deltaX) * 1.25) return;
 
       navigate(deltaY > 0);
     };
@@ -254,7 +284,6 @@ const Index = () => {
     };
 
     const onScrollEnd = () => {
-      wheelConsumed = false;
       if (reduced.matches || animation) return;
 
       const sections = getSections();
@@ -263,8 +292,11 @@ const Index = () => {
 
       const inset = window.innerWidth < 640 ? 64 : 80;
       const y = window.scrollY;
+      const footerTop = footer
+        ? footer.getBoundingClientRect().top + y
+        : undefined;
 
-      if (footer && y >= footer.offsetTop - inset - 20) return;
+      if (footerTop !== undefined && y >= footerTop - inset - 20) return;
 
       for (const section of sections) {
         const rect = section.getBoundingClientRect();
@@ -297,6 +329,7 @@ const Index = () => {
     window.addEventListener("pageshow", showHero, { signal });
     window.addEventListener("wheel", onWheel, { passive: false, signal });
     window.addEventListener("touchstart", onTouchStart, { passive: true, signal });
+    window.addEventListener("touchmove", onTouchMove, { passive: false, signal });
     window.addEventListener("touchend", onTouchEnd, { passive: true, signal });
     window.addEventListener("keydown", onKeyDown, { signal });
     window.addEventListener("scrollend", onScrollEnd, { signal });
@@ -309,6 +342,7 @@ const Index = () => {
     return () => {
       listeners.abort();
       cancelAnimationFrame(frame);
+      if (wheelResetTimer) clearTimeout(wheelResetTimer);
       cancel();
     };
   }, []);
