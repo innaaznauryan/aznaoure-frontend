@@ -1,16 +1,32 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Product } from "@/lib/products.ts";
-import { searchProducts, getSearchQuota } from "@/api/products";
+import { searchProducts, getSearchQuota, SearchLimitError } from "@/api/products";
 import { useTranslation } from "react-i18next";
+import { toast } from "@/hooks/use-toast";
 
-export function useProductSearch(isAuthenticated: boolean, debounceMs = 400) {
+let limitNotificationShown = false;
+
+export function useProductSearch(isAuthenticated: boolean, debounceMs = 700) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
+  const [submittedQuery, setSubmittedQuery] = useState("");
   const [results, setResults] = useState<Product[]>([]);
   const [semantic, setSemantic] = useState(true);
   const [semanticRemaining, setSemanticRemaining] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const requestIdRef = useRef(0);
+
+  const showLimitNotification = () => {
+    if (limitNotificationShown) return;
+    limitNotificationShown = true;
+    toast({ description: t("collections.smartSearchLimitReached") });
+  };
+
+  const switchToSimpleSearch = (remaining = 0) => {
+    setSemantic(false);
+    setSemanticRemaining(remaining);
+  };
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -24,30 +40,61 @@ export function useProductSearch(isAuthenticated: boolean, debounceMs = 400) {
 
   useEffect(() => {
     if (!isAuthenticated || !query.trim()) {
+      requestIdRef.current += 1;
+      setSubmittedQuery("");
       setResults([]);
       setError(null);
       setLoading(false);
       return;
     }
 
-    setLoading(true);
     setError(null);
 
+    const requestId = ++requestIdRef.current;
+    const submittedValue = query.trim();
+    const startedWithSmartSearch = semantic;
+
     const timeoutId = setTimeout(async () => {
+      setSubmittedQuery(submittedValue);
+      setLoading(true);
+
       try {
-        const data = await searchProducts(query);
+        const data = await searchProducts(submittedValue);
+        if (requestId !== requestIdRef.current) return;
         setResults(data.results);
-        setSemantic(data.semantic);
         setSemanticRemaining(data.semanticRemaining);
-      } catch {
-        setError(t("products.failedToFetch"));
+
+        const limitReached = !data.semantic
+          || (typeof data.semanticRemaining === "number" && data.semanticRemaining <= 0);
+
+        if (limitReached) {
+          switchToSimpleSearch(data.semanticRemaining);
+          if (startedWithSmartSearch) {
+            showLimitNotification();
+          }
+        } else {
+          setSemantic(true);
+        }
+      } catch (catchError) {
+        if (requestId !== requestIdRef.current) return;
+        if (catchError instanceof SearchLimitError) {
+          switchToSimpleSearch();
+          if (startedWithSmartSearch) {
+            showLimitNotification();
+          }
+          setError(null);
+        } else {
+          setError(t("products.failedToFetch"));
+        }
       } finally {
-        setLoading(false);
+        if (requestId === requestIdRef.current) {
+          setLoading(false);
+        }
       }
     }, debounceMs);
 
     return () => clearTimeout(timeoutId);
   }, [isAuthenticated, t, query, debounceMs]);
 
-  return { query, setQuery, results, semantic, semanticRemaining, loading, error };
+  return { query, setQuery, submittedQuery, results, semantic, semanticRemaining, loading, error };
 }

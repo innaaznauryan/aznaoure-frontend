@@ -24,13 +24,14 @@ const Collections = () => {
   const {
     query,
     setQuery,
+    submittedQuery,
     results: searchResults,
     semantic,
     loading: searchLoading,
     error: searchError,
   } = useProductSearch(isAuthenticated);
 
-  const isSearching = query.trim().length > 0;
+  const isSearching = submittedQuery.trim().length > 0;
 
   const filteredProducts = selectedCategory
     ? getProductsByCategory(selectedCategory)

@@ -14,10 +14,18 @@ export async function fetchProductById(id: string) {
   return { ...product, image: getMediaUrl(product.image) };
 }
 
+export class SearchLimitError extends Error {
+  constructor() {
+    super("Smart search limit reached");
+    this.name = "SearchLimitError";
+  }
+}
+
 export async function searchProducts(query: string) {
   const response = await apiFetch(
       `${BASE_URL}/api/products/search?q=${encodeURIComponent(query)}`
   );
+  if (response.status === 429) throw new SearchLimitError();
   if (!response.ok) throw new Error("Failed to search products");
   const data = await response.json();
   return {

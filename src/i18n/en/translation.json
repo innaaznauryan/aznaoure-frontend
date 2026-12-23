@@ -43,7 +43,8 @@
     "description": "Explore our curated selection of exquisite jewelry, each piece crafted to perfection.",
     "all": "All",
     "smartSearch": "Smart search by story, occasion, or style...",
-    "nameSearch": "Smart search unavailable. Search by product name...",
+    "nameSearch": "Search by product name...",
+    "smartSearchLimitReached": "Smart search limit reached. Please search by product name.",
     "clear": "Clear search"
   },
   "favorites": {
