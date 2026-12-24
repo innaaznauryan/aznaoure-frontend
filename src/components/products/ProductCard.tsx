@@ -62,16 +62,16 @@ export const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
         )}
       </div>
       
-      <div className="space-y-1 sm:space-y-2">
+      <div className="space-y-1">
         <p className="hidden sm:block text-xs font-sans tracking-widest uppercase text-muted-foreground">
           {categories[product.category].name[lang]}
         </p>
         <Link to={`/product/${product.id}${location.search}`}>
-          <h3 className="font-serif text-base sm:text-lg lg:text-xl leading-tight group-hover:text-primary transition-colors duration-300">
+          <h3 className="font-serif text-sm sm:text-base lg:text-xl leading-tight group-hover:text-primary transition-colors duration-300">
             {product.name[lang]}
           </h3>
         </Link>
-        <div className="flex items-center justify-between pt-1 sm:pt-2">
+        <div className="flex items-center justify-between">
           <p className="font-sans text-sm sm:text-base lg:text-lg">{formatPrice(product.price)}</p>
         </div>
       </div>

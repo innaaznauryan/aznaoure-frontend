@@ -36,7 +36,7 @@ export const ProductGrid = ({
 
   return (
     <div>
-      <div className={`grid ${columns} gap-2 sm:gap-2 md:gap-4 lg:gap-6 xl:gap-8`}>
+      <div className={`grid ${columns} gap-4 md:gap-6 xl:gap-8`}>
         {products.map((product, index) => (
           <ProductCard key={product.id} product={product} index={index}/>
         ))}
