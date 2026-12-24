@@ -73,6 +73,10 @@
     --font-serif: 'Playfair Display', Georgia, serif;
     --font-sans: 'Inter', system-ui, sans-serif;
 
+    /* Fixed header and homepage section layout */
+    --header-height: 4rem;
+    --section-space: 3rem;
+
     /* Animations */
     --transition-elegant: cubic-bezier(0.4, 0, 0.2, 1);
     --duration-slow: 500ms;
@@ -147,12 +151,38 @@
     scroll-behavior: smooth;
     background: hsl(var(--foreground));
     overscroll-behavior-y: none;
+    scroll-padding-top: var(--header-height);
   }
 
   @media (min-width: 640px) {
-    html {
-      scroll-padding-top: 5rem;
+    :root {
+      --header-height: 5rem;
     }
+  }
+
+  html:has(#main-content > .screen.hero) {
+    --header-offset: calc(var(--header-height) + 1px);
+    scroll-padding-top: var(--header-offset);
+    scroll-snap-type: y mandatory;
+  }
+
+  html[data-section-transition]:has(#main-content > .screen.hero) {
+    scroll-snap-type: none;
+  }
+
+  #main-content > .screen,
+  .site-footer {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  #main-content > .screen {
+    --available: calc(100vh - var(--header-offset, var(--header-height)));
+    min-height: var(--available);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(1rem, 3vh, var(--section-space));
   }
 
   body {

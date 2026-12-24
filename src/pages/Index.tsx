@@ -32,18 +32,17 @@ const Index = () => {
   };
 
   useLayoutEffect(() => {
-    // Mobile uses native document scrolling. Section navigation is enabled
-    // only for tablet/desktop layouts where the viewport snapping is intended.
-    if (window.matchMedia("(max-width: 639px)").matches) return;
-
     const root = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const duration = 800;
-    const wheelGestureGap = 250;
+    const gestureGap = 180;
+    const sections = document.querySelectorAll<HTMLElement>(
+      "#main-content .home-snap-section, .site-footer",
+    );
     let animation = 0;
-    let wheelConsumed = false;
-    let wheelResetTimer: ReturnType<typeof setTimeout> | undefined;
-    let touchScrollActive = false;
+    let lastWheel = -Infinity;
+    let distance = 0;
+    let consumed = false;
 
     const cancel = () => {
       cancelAnimationFrame(animation);
@@ -79,92 +78,6 @@ const Index = () => {
       animation = requestAnimationFrame(step);
     };
 
-    const scheduleWheelUnlock = () => {
-      if (wheelResetTimer) clearTimeout(wheelResetTimer);
-
-      wheelResetTimer = setTimeout(() => {
-        if (animation) {
-          scheduleWheelUnlock();
-        } else {
-          wheelConsumed = false;
-          wheelResetTimer = undefined;
-        }
-      }, wheelGestureGap);
-    };
-
-    const getSections = () => Array.from(
-      document.querySelectorAll<HTMLElement>(".home-snap-section"),
-    );
-
-    const navigate = (down: boolean, preventNative?: () => void) => {
-      if (reduced.matches || animation) return false;
-
-      const sections = getSections();
-      const footer = document.querySelector<HTMLElement>("footer");
-      if (!sections.length) return false;
-
-      const inset = window.innerWidth < 640 ? 64 : 80;
-      const y = window.scrollY;
-      const limit = root.scrollHeight - root.clientHeight;
-      const footerTop = footer
-        ? footer.getBoundingClientRect().top + y
-        : undefined;
-
-      for (const section of sections) {
-        const rect = section.getBoundingClientRect();
-        const spansViewport = rect.top <= inset + 1 && rect.bottom >= window.innerHeight - 1;
-
-        if (
-          spansViewport &&
-          (down
-            ? rect.bottom > window.innerHeight + 1
-            : rect.top < inset - 1)
-        ) {
-          return false;
-        }
-      }
-
-      let target = down ? limit : 0;
-
-      if (down) {
-        const nextSection = sections.find((section) => {
-          const rect = section.getBoundingClientRect();
-          return rect.top - inset > 1;
-        });
-
-        if (nextSection) {
-          target = Math.min(target, y + nextSection.getBoundingClientRect().top - inset);
-        } else if (footerTop !== undefined) {
-          target = Math.min(target, footerTop - inset);
-        }
-      } else {
-        const footerIsVisible = footerTop !== undefined
-          ? y >= footerTop - inset - 20
-          : false;
-
-        if (footerIsVisible) {
-          target = sections[sections.length - 1].offsetTop - inset;
-        } else {
-          let previousSection: HTMLElement | undefined;
-
-          sections.forEach((section) => {
-            const sectionTop = section.offsetTop - inset;
-            if (sectionTop < y - 1) previousSection = section;
-          });
-
-          if (previousSection) {
-            target = previousSection.offsetTop - inset;
-          }
-        }
-      }
-
-      if (Math.abs(target - y) < 1) return false;
-
-      preventNative?.();
-      animateTo(target);
-      return true;
-    };
-
     const onHomeLink = (event: MouseEvent) => {
       if (
         event.button === 0 &&
@@ -180,8 +93,6 @@ const Index = () => {
     };
 
     const onWheel = (event: WheelEvent) => {
-      touchScrollActive = false;
-
       if (
         reduced.matches ||
         event.defaultPrevented ||
@@ -196,97 +107,42 @@ const Index = () => {
         return;
       }
 
-      if (animation || wheelConsumed) {
+      const now = performance.now();
+      if (now - lastWheel > gestureGap) {
+        distance = 0;
+        consumed = false;
+      }
+      lastWheel = now;
+
+      if (animation || consumed) {
         event.preventDefault();
-        wheelConsumed = true;
-        scheduleWheelUnlock();
         return;
       }
 
-      wheelConsumed = true;
-      scheduleWheelUnlock();
-      navigate(event.deltaY > 0, () => event.preventDefault());
-    };
-
-    const onPointerDown = (event: PointerEvent) => {
-      touchScrollActive = event.pointerType === "touch";
-      if (!touchScrollActive) cancel();
-    };
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        reduced.matches ||
-        event.defaultPrevented ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement ||
-        event.target instanceof HTMLSelectElement ||
-        (event.target instanceof HTMLElement && event.target.isContentEditable)
-      ) {
-        return;
-      }
-
-      const downKeys = ["ArrowDown", "PageDown", " "];
-      const upKeys = ["ArrowUp", "PageUp"];
-      const down = downKeys.includes(event.key);
-      const up = upKeys.includes(event.key);
-
-      if (!down && !up && event.key !== "Home" && event.key !== "End") return;
-
-      touchScrollActive = false;
-
-      if (event.key === "Home") {
-        event.preventDefault();
-        animateTo(0);
-      } else if (event.key === "End") {
-        event.preventDefault();
-        const footer = document.querySelector<HTMLElement>("footer");
-        animateTo(footer ? footer.offsetTop : root.scrollHeight - root.clientHeight);
-      } else {
-        event.preventDefault();
-        navigate(down);
-      }
-    };
-
-    const onScrollEnd = () => {
-      if (reduced.matches || animation) return;
-
-      const sections = getSections();
-      const footer = document.querySelector<HTMLElement>("footer");
-      if (!sections.length) return;
-
-      const inset = window.innerWidth < 640 ? 64 : 80;
+      const inset = parseFloat(getComputedStyle(root).scrollPaddingTop);
+      const down = event.deltaY > 0;
+      const limit = root.scrollHeight - root.clientHeight;
       const y = window.scrollY;
-      const footerTop = footer
-        ? footer.getBoundingClientRect().top + y
-        : undefined;
-
-      if (touchScrollActive) return;
-      if (footerTop !== undefined && y >= footerTop - inset - 20) return;
-
+      let target = down ? limit : 0;
       for (const section of sections) {
         const rect = section.getBoundingClientRect();
-        if (rect.top <= inset + 1 && rect.bottom >= window.innerHeight - 1) {
-          if (rect.height > window.innerHeight - inset + 2) return;
-        }
+        if (
+          rect.top <= inset + 1 &&
+          rect.bottom >= root.clientHeight - 1 &&
+          (down ? rect.bottom > root.clientHeight + 1 : rect.top < inset - 1)
+        )
+          return;
+        const edge = down ? rect.top - inset : rect.bottom - root.clientHeight;
+        if (down && edge > 1) target = Math.min(target, y + edge);
+        if (!down && edge < -1) target = Math.max(target, y + edge);
       }
-
-      let nearest: HTMLElement | undefined;
-      let nearestDistance = Number.POSITIVE_INFINITY;
-
-      sections.forEach((section) => {
-        const distanceToSection = Math.abs(section.offsetTop - inset - y);
-        if (distanceToSection < nearestDistance) {
-          nearestDistance = distanceToSection;
-          nearest = section;
-        }
-      });
-
-      if (nearest && nearestDistance > 24) {
-        animateTo(nearest.offsetTop - inset);
-      }
+      if (Math.abs(target - y) < 1) return;
+      event.preventDefault();
+      if (Math.sign(distance) !== Math.sign(event.deltaY)) distance = 0;
+      distance += event.deltaY;
+      if (event.deltaMode === 0 && Math.abs(distance) < 12) return;
+      consumed = true;
+      animateTo(target);
     };
 
     const frame = requestAnimationFrame(showHero);
@@ -296,24 +152,26 @@ const Index = () => {
     document.addEventListener("click", onHomeLink, { capture: true, signal });
     window.addEventListener("pageshow", showHero, { signal });
     window.addEventListener("wheel", onWheel, { passive: false, signal });
-    window.addEventListener("keydown", onKeyDown, { signal });
-    window.addEventListener("scrollend", onScrollEnd, { signal });
-
-    window.addEventListener("pointerdown", onPointerDown, { passive: true, signal });
-    window.addEventListener("resize", cancel, { passive: true, signal });
-    window.addEventListener("pagehide", cancel, { passive: true, signal });
+    for (const type of [
+      "pointerdown",
+      "touchstart",
+      "keydown",
+      "resize",
+      "pagehide",
+    ]) {
+      window.addEventListener(type, cancel, { passive: true, signal });
+    }
     reduced.addEventListener("change", cancel, { signal });
 
     return () => {
       listeners.abort();
       cancelAnimationFrame(frame);
-      if (wheelResetTimer) clearTimeout(wheelResetTimer);
       cancel();
     };
   }, []);
 
   return (
-    <div className="min-h-screen">
+    <div id="main-content" className="min-h-screen">
       {/* Meta tags */}
       <SEO
         title="Aznaoure Art | Authentic Jewelry"
@@ -324,7 +182,7 @@ const Index = () => {
       />
 
       {/* Hero Section */}
-      <section className="relative min-h-[calc(100vh-4rem)] sm:min-h-[calc(100vh-5rem)] xl:h-[calc(100vh-5rem)] snap-start home-snap-section flex items-center py-20 sm:py-0">
+      <section className="screen hero relative min-h-[calc(100vh-4rem)] sm:min-h-[calc(100vh-5rem)] xl:h-[calc(100vh-5rem)] snap-start home-snap-section flex items-center py-20 sm:py-0">
         <div className="absolute inset-0">
           <img
             src="/hero.webp"
@@ -345,7 +203,7 @@ const Index = () => {
               {t("home.subtitle")}
             </p>
             <h1 className="font-serif text-3xl sm:text-4xl md:text-4xl lg:text-6xl leading-tight mb-4 sm:mb-6">
-              <span className="gold-gradient-text">{t("home.title1")}</span>
+              {t("home.title1")}
               <br />
               {t("home.title2")}
             </h1>
@@ -353,13 +211,13 @@ const Index = () => {
               {t("home.description")}
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
-              <Button variant="hero" size="lg" className="sm:size-xl w-full sm:w-auto" asChild>
+              <Button variant="luxury" size="lg" className="sm:size-xl w-full sm:w-auto" asChild>
                 <Link to="/collections">
                   {t("home.exploreCollections")}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
-              <Button variant="heroOutline" size="lg" className="sm:size-xl w-full sm:w-auto" asChild>
+              <Button variant="luxuryOutline" size="lg" className="sm:size-xl w-full sm:w-auto" asChild>
                 <Link to="/about">{t("home.story")}</Link>
               </Button>
             </div>
@@ -368,7 +226,7 @@ const Index = () => {
       </section>
 
       {/* Categories Section */}
-      <section className="min-h-[calc(100vh-4rem)] sm:min-h-[calc(100vh-5rem)] xl:h-[calc(100vh-5rem)] snap-start home-snap-section flex items-center py-12 sm:py-16 lg:py-24 bg-secondary">
+      <section className="screen min-h-[calc(100vh-4rem)] sm:min-h-[calc(100vh-5rem)] xl:h-[calc(100vh-5rem)] snap-start home-snap-section flex items-center py-12 sm:py-16 lg:py-24 bg-secondary">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -410,7 +268,7 @@ const Index = () => {
       </section>
 
       {/* Featured Products */}
-      <section className="h-[calc(100vh-4rem)] sm:h-[calc(100vh-5rem)] overflow-hidden snap-start home-snap-section flex items-center py-4 sm:py-6 lg:py-12">
+      <section className="screen h-[calc(100vh-4rem)] sm:h-[calc(100vh-5rem)] overflow-hidden snap-start home-snap-section flex items-center py-4 sm:py-6 lg:py-12">
         <div className="container mx-auto px-3 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -445,7 +303,7 @@ const Index = () => {
         </div>
       </section>
 
-      <div className="h-[calc(100dvh-4rem)] sm:h-[calc(100dvh-5rem)] max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-5rem)] overflow-hidden snap-start home-snap-section flex flex-col">
+      <div className="screen h-[calc(100dvh-4rem)] sm:h-[calc(100dvh-5rem)] max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-5rem)] overflow-hidden snap-start home-snap-section flex flex-col">
       {/* Features */}
       <section className="min-h-0 flex-1 flex items-center py-3 sm:py-4 lg:py-8 bg-foreground text-background overflow-hidden">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
