@@ -3,9 +3,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
-import { getMediaUrl } from "@/api/client.ts";
 
-const aboutImage = getMediaUrl("images/about-craftsmanship.webp");
+const aboutImage = "/images/about-craftsmanship.webp";
 
 const About = () => {
   const { t } = useTranslation();

@@ -89,8 +89,4 @@ export async function apiFetch(url: string, options: RequestInit = {}) {
     return response;
 }
 
-export function getMediaUrl(path: string): string {
-    return `${BASE_URL}/media/${path}`;
-}
-
 export { BASE_URL };

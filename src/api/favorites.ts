@@ -1,10 +1,11 @@
-import { BASE_URL, apiFetch, getMediaUrl } from "@/api/client";
+import { BASE_URL, apiFetch } from "@/api/client";
+import { getProductImageUrl } from "@/lib/product-image";
 
 export async function fetchFavorites() {
   const response = await apiFetch(`${BASE_URL}/api/favorites/`);
   if (!response.ok) throw new Error("Failed to fetch favorites");
   const favorites = await response.json();
-  return favorites.map((p) => ({ ...p, image: getMediaUrl(p.image) }));
+  return favorites.map((p) => ({ ...p, image: getProductImageUrl(p.image) }));
 }
 
 export async function addFavorite(productId: string) {

@@ -4,13 +4,12 @@ import { Menu, X, User, ShoppingBag } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
-import { getMediaUrl } from "@/api/client.ts";
 import { useAuth } from "@/context/AuthContext.tsx";
 import { NavLink } from "@/components/ui/nav-link.tsx";
 import LanguageSwitcher from "@/components/LanguageSwitcher.tsx";
 import { useCart } from "@/context/CartContext";
 
-const logo = getMediaUrl("images/logo.webp")
+const logo = "/images/logo.webp";
 
 export const Header = () => {
   const { t } = useTranslation();

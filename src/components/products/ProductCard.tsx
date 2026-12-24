@@ -1,5 +1,4 @@
 import { Link, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
 import { Heart, LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -23,18 +22,14 @@ export const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
   const inStock = product.available > 0;
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      viewport={{ once: true }}
-      className="group"
-    >
+    <article className="group">
       <div className="relative overflow-hidden bg-muted aspect-[4/3] sm:aspect-[5/4] md:aspect-square mb-1 sm:mb-2 lg:mb-4">
         <Link to={`/product/${product.id}${location.search}`} className="block h-full">
           <img
             src={product.image}
             alt={product.id}
+            loading={index < 4 ? "eager" : "lazy"}
+            decoding="async"
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/5 transition-colors duration-300" />
@@ -80,6 +75,6 @@ export const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
           <p className="font-sans text-sm sm:text-base lg:text-lg">{formatPrice(product.price)}</p>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 };

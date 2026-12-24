@@ -1,5 +1,6 @@
-import { apiFetch, BASE_URL, getMediaUrl } from "@/api/client";
+import { apiFetch, BASE_URL } from "@/api/client";
 import type { Product } from "@/lib/products";
+import { getProductImageUrl } from "@/lib/product-image";
 
 export interface CartItemResponse {
   product_id: string;
@@ -44,9 +45,7 @@ export async function fetchCart(): Promise<CartItem[]> {
     product: {
       ...product,
       id: product_id,
-      image: /^https?:\/\//i.test(product.image)
-        ? product.image
-        : getMediaUrl(product.image.replace(/^\//, "")),
+      image: getProductImageUrl(product.image),
     },
   }));
 }
