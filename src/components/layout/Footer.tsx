@@ -97,7 +97,13 @@ export const Footer = () => {
         {/* Bottom */}
         <div className="mt-5 sm:mt-16 pt-4 sm:pt-8 border-t border-background/10 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
           <p className="text-background/50 text-xs sm:text-sm text-center sm:text-left">
-            © {new Date().getFullYear()} {t("footer.copyright")}
+            <span className="sm:whitespace-normal">
+              © {new Date().getFullYear()} {t("footer.copyright")}
+            </span>
+            <span className="block sm:inline">
+              {" "}
+              {t("footer.copyrightRights")}
+            </span>
           </p>
 
           <div className="flex flex-wrap justify-center gap-4 sm:gap-6 text-xs sm:text-sm">

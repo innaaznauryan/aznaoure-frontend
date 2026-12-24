@@ -211,13 +211,13 @@ const Index = () => {
               {t("home.description")}
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
-              <Button variant="luxury" size="lg" className="sm:size-xl w-full sm:w-auto" asChild>
+              <Button variant="hero" size="lg" className="sm:size-xl w-full sm:w-auto" asChild>
                 <Link to="/collections">
                   {t("home.exploreCollections")}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
-              <Button variant="luxuryOutline" size="lg" className="sm:size-xl w-full sm:w-auto" asChild>
+              <Button variant="heroOutline" size="lg" className="sm:size-xl w-full sm:w-auto" asChild>
                 <Link to="/about">{t("home.story")}</Link>
               </Button>
             </div>

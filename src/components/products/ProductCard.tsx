@@ -72,7 +72,7 @@ export const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
           {categories[product.category].name[lang]}
         </p>
         <Link to={`/product/${product.id}${location.search}`}>
-          <h3 className="font-serif text-xs sm:text-sm md:text-base lg:text-xl leading-tight group-hover:text-primary transition-colors duration-300">
+          <h3 className="font-serif text-base sm:text-lg lg:text-xl leading-tight group-hover:text-primary transition-colors duration-300">
             {product.name[lang]}
           </h3>
         </Link>

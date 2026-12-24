@@ -30,7 +30,7 @@
     },
     "shipping": {
       "title": "Complimentary Delivery",
-      "description": "Complimentary delivery across Armenia for orders above 25.000\u00a0AMD. Carefully arranged worldwide delivery, all in elegant packaging."
+      "description": "Complimentary delivery across Armenia for orders above 25.000\u00a0AMD. Carefully arranged worldwide delivery."
     },
     "clients": "What Our Clients Say",
     "quote": "\"A friend of mine admired my jewelry so much that I can't wait to gift her the same piece.\"",
@@ -130,7 +130,8 @@
   "footer": {
     "description": "Crafting timeless elegance since 2025. Each piece tells a story of exceptional artistry and enduring beauty.",
     "company": "Brand",
-    "copyright": "Aznaoure Art. All rights reserved."
+    "copyright": "Aznaoure Art.",
+    "copyrightRights": "All rights reserved."
   },
   "products": {
     "noProducts": "No products found in this category.",
