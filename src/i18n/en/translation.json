@@ -130,6 +130,10 @@
   "footer": {
     "description": "Crafting timeless elegance since 2025. Each piece tells a story of exceptional artistry and enduring beauty.",
     "company": "Brand",
+    "privacyPolicy": "Privacy Policy",
+    "termsAndConditions": "Terms and Conditions",
+    "loadError": "The document could not be loaded.",
+    "loading": "Loading...",
     "copyright": "Aznaoure Art.",
     "copyrightRights": "All rights reserved."
   },
@@ -146,6 +150,8 @@
     "addToCart": "Add to cart",
     "removeFromCart": "Remove from cart",
     "preorder": "Preorder",
+    "safeCheckout": "Safe & secure checkout",
+    "acceptedPayments": "Accepted payment methods",
     "addingToCart": "Adding...",
     "removingFromCart": "Removing..."
   },

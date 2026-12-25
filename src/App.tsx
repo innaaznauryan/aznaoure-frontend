@@ -28,6 +28,7 @@ const ProfileOverview = lazy(() => import('./pages/ProfileOverview'));
 const ProfileFavorites = lazy(() => import('./pages/ProfileFavorites'));
 const ProfileAddresses = lazy(() => import("@/pages/ProfileAddresses"));
 const ProfileOrders = lazy(() => import("@/pages/ProfileOrders"));
+const Policy = lazy(() => import("./pages/Policy"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -57,6 +58,8 @@ const App = () => (
                   <Route path="/signup" element={<SignUp />} />
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route path="/privacy-policy" element={<Policy policy="privacy" />} />
+                  <Route path="/terms-and-conditions" element={<Policy policy="terms" />} />
                   <Route path="/profile" element={<ProtectedRoute><ProfileLayout /></ProtectedRoute>}>
                     <Route index element={<ProfileOverview />} />
                     <Route path="addresses" element={<ProfileAddresses />} />

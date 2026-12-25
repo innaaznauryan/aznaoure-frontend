@@ -52,7 +52,8 @@ export const Footer = () => {
             <ul className="space-y-1 sm:space-y-3">
               {[
                 { label: t("about.title"), href: "/about" },
-                { label: t("navigation.home"), href: "/" },
+                { label: t("footer.termsAndConditions"), href: "/terms-and-conditions" },
+                { label: t("footer.privacyPolicy"), href: "/privacy-policy" },
               ].map((item) => (
                 <li key={item.label}>
                   <Link

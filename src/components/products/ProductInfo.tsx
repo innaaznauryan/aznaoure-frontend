@@ -65,11 +65,11 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
         </ul>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         <Button
           variant="luxuryOutline"
           size="lg"
-          className="sm:size-xl sm:flex-shrink-0"
+          className="h-12 w-full px-2 sm:px-4"
           onClick={() => void handleFavoriteToggle()}
           disabled={favoriteAction !== null}
           aria-busy={favoriteAction !== null}
@@ -84,10 +84,19 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
         </Button>
         <AddToCartButton
           size="lg"
-          className="sm:size-xl sm:flex-shrink-0"
+          className="h-12 w-full px-2 sm:px-4"
           product={product}
           showLabel
         />
+      </div>
+
+      <div className="flex w-full flex-col items-center gap-2 mt-4 sm:mt-6 rounded-md border border-border/60 bg-muted/70 px-4 py-3 text-center">
+        <p className="text-sm text-muted-foreground">{t("products.safeCheckout")}</p>
+        <div className="flex items-center justify-center gap-3" aria-label={t("products.acceptedPayments")}>
+          <img src="/images/visa.webp" alt="Visa" className="h-6 w-12 object-contain" />
+          <img src="/images/master.webp" alt="Mastercard" className="h-6 w-12 object-contain" />
+          <img src="/images/arca.webp" alt="ARCA" className="h-6 w-12 object-contain" />
+        </div>
       </div>
     </motion.div>
   )

@@ -80,6 +80,25 @@ The app runs on `http://localhost:8080` by default and expects the backend API t
 - Contact form submission through Formspree
 - Dynamic page titles, descriptions, canonical URLs, Open Graph metadata, and noindex metadata
 
+The cart and checkout workflows are protected for authenticated users:
+
+- The cart supports quantity updates, item removal, stock validation, subtotal, shipping, and total calculations.
+- Checkout validates current availability before order submission.
+- The checkout form collects contact details and accepts a saved address or a manually entered shipping address.
+- Order confirmation displays the items, totals, shipping address, delivery estimate, and a link to order history.
+
+## Terms and Privacy Policies
+
+The frontend provides localized legal pages at:
+
+- `/terms-and-conditions` - Terms and Conditions
+- `/privacy-policy` - Privacy Policy
+
+Policy content is loaded from Markdown files in `public/policies`:
+
+- `terms-en.md` and `terms-hy.md`
+- `privacy-en.md` and `privacy-hy.md`
+
 ## Deployment
 
 The app is deployed on **Vercel**, connected to both the `dev` and `main` branches for automatic preview and production deployments respectively.
