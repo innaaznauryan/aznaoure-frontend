@@ -36,22 +36,26 @@ const Index = () => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const duration = 800;
     const gestureGap = 180;
+    let homeY = 0;
     const sections = document.querySelectorAll<HTMLElement>(
       "#main-content .home-snap-section, .site-footer",
     );
     let animation = 0;
     let lastWheel = -Infinity;
     let distance = 0;
-    let consumed = false;
+    let lastDelta = 0;
+    let snapDirection = 0;
 
     const cancel = () => {
       cancelAnimationFrame(animation);
       animation = 0;
+      snapDirection = 0;
       root.removeAttribute("data-section-transition");
     };
 
     const showHero = () => {
       cancel();
+      homeY = 0;
       window.scrollTo({ top: 0, behavior: "instant" });
     };
 
@@ -71,7 +75,8 @@ const Index = () => {
         if (elapsed < 1) {
           animation = requestAnimationFrame(step);
         } else {
-          cancel();
+          animation = 0;
+          root.removeAttribute("data-section-transition");
         }
       };
 
@@ -101,23 +106,28 @@ const Index = () => {
         event.shiftKey ||
         Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
         !(event.target instanceof Element) ||
-        !event.target.closest("main, footer") ||
+        !event.target.closest("main, .site-footer") ||
         event.target.closest("dialog, textarea, select, [role=dialog]")
       ) {
         return;
       }
 
       const now = performance.now();
-      if (now - lastWheel > gestureGap) {
+      const delta = event.deltaY;
+      const momentum =
+        now - lastWheel <= gestureGap &&
+        delta * snapDirection > 0 &&
+        Math.abs(delta) < Math.max(8, Math.abs(lastDelta) * 2);
+      if (now - lastWheel > gestureGap || delta * lastDelta < 0) {
         distance = 0;
-        consumed = false;
       }
       lastWheel = now;
-
-      if (animation || consumed) {
+      lastDelta = delta;
+      if (animation || momentum) {
         event.preventDefault();
         return;
       }
+      snapDirection = 0;
 
       const inset = parseFloat(getComputedStyle(root).scrollPaddingTop);
       const down = event.deltaY > 0;
@@ -138,19 +148,25 @@ const Index = () => {
       }
       if (Math.abs(target - y) < 1) return;
       event.preventDefault();
-      if (Math.sign(distance) !== Math.sign(event.deltaY)) distance = 0;
-      distance += event.deltaY;
+      distance += delta;
       if (event.deltaMode === 0 && Math.abs(distance) < 12) return;
-      consumed = true;
+      distance = 0;
       animateTo(target);
+      snapDirection = Math.sign(delta);
     };
 
-    const frame = requestAnimationFrame(showHero);
     const listeners = new AbortController();
     const { signal } = listeners;
+    const frame = requestAnimationFrame(() => {
+      if (homeY && !location.hash) {
+        window.scrollTo({ top: homeY, behavior: "instant" });
+      }
+      window.addEventListener("scroll", () => {
+        homeY = window.scrollY;
+      }, { signal });
+    });
 
     document.addEventListener("click", onHomeLink, { capture: true, signal });
-    window.addEventListener("pageshow", showHero, { signal });
     window.addEventListener("wheel", onWheel, { passive: false, signal });
     for (const type of [
       "pointerdown",
