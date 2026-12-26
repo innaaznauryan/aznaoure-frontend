@@ -6,7 +6,7 @@ const ProfileAddresses = () => {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-screen">
+    <div>
       {/* Meta tags */}
       <SEO
         title="Addresses"

@@ -24,7 +24,7 @@ const ProfileFavorites = () => {
   const favoriteProducts = allFavoriteProducts.filter((p) => isFavorite(p.id));
 
   return (
-    <div className="min-h-screen">
+    <div>
       {/* Meta tags */}
       <SEO
         title="Favorites"

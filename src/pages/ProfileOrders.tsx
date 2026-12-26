@@ -44,7 +44,7 @@ const ProfileOrders = () => {
   }, [reloadKey]);
 
   return (
-    <div className="min-h-screen">
+    <div>
       <SEO title="Orders" description="View your orders and their status." noindex />
         <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <h1 className="my-6 text-center font-serif text-2xl sm:mb-8 sm:text-3xl">

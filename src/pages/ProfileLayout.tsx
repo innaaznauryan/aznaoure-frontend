@@ -24,7 +24,7 @@ export default function ProfileLayout() {
   const activeLinkClass = "text-primary";
 
   return (
-    <div className="min-h-screen">
+    <div>
       {/* Meta tags */}
       <SEO
         title="Profile"

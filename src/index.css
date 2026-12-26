@@ -190,6 +190,26 @@
     font-family: var(--font-sans);
   }
 
+  ::selection {
+    background: hsl(var(--primary) / 0.42);
+    color: hsl(var(--foreground));
+  }
+
+  ::-moz-selection {
+    background: hsl(var(--primary) / 0.42);
+    color: hsl(var(--foreground));
+  }
+
+  img,
+  a,
+  input,
+  form,
+  textarea,
+  button {
+    -webkit-user-drag: none;
+    user-drag: none;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-serif);
     @apply tracking-tight;
