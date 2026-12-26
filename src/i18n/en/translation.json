@@ -127,6 +127,15 @@
       "description": "There was an error sending your message. Please try again."
     }
   },
+  "policies": {
+    "business": {
+      "legalNameLabel": "Legal Name",
+      "legalName": "Sole Proprietor Gayane Avetisyan",
+      "tinLabel": "TIN",
+      "addressLabel": "Address",
+      "address": "Bagrevand 45/9, Yerevan, Armenia"
+    }
+  },
   "footer": {
     "description": "Crafting timeless elegance since 2025. Each piece tells a story of exceptional artistry and enduring beauty.",
     "company": "Aznaoure Art",

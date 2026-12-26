@@ -61,6 +61,19 @@ const Policy = ({ policy }: PolicyProps) => {
         ) : content ? (
           <div className="prose prose-sm sm:prose-base lg:prose-lg max-w-none prose-headings:font-serif prose-headings:text-foreground prose-p:text-foreground/80 prose-li:text-foreground/80 prose-strong:text-foreground prose-blockquote:text-foreground/80 prose-a:text-primary">
             <ReactMarkdown>{content}</ReactMarkdown>
+
+            {isTerms && (
+              <p className="mt-8 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
+                <strong>{t("policies.business.legalNameLabel")}:</strong>{" "}
+                {t("policies.business.legalName")}
+                <span className="mx-2">·</span>
+                <strong>{t("policies.business.tinLabel")}:</strong>{" "}
+                26784115
+                <span className="mx-2">·</span>
+                <strong>{t("policies.business.addressLabel")}:</strong>{" "}
+                {t("policies.business.address")}
+              </p>
+            )}
           </div>
         ) : (
           <p className="text-center text-muted-foreground" role="status" aria-live="polite">
