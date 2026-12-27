@@ -63,7 +63,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     0
   );
   const hasStockIssues = items.some((item) => item.quantity > item.product.available);
-  const shippingCost = totalPrice > FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST;
+  const shippingCost = totalPrice < FREE_SHIPPING_THRESHOLD ? STANDARD_SHIPPING_COST : 0;
   const grandTotal = totalPrice + shippingCost;
 
   const addItem = async (productId: string, quantity = 1) => {

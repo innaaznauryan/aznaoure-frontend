@@ -143,6 +143,13 @@ const Checkout = () => {
     event.preventDefault();
     if (isSubmitting || hasStockIssues || isCheckingAvailability) return;
 
+    const subtotal = state.items.reduce(
+      (sum, item) => sum + item.product.price * item.quantity,
+      0
+    );
+    const shippingCost = subtotal < 25_000 ? 1_000 : 0;
+    const totalAmount = subtotal + shippingCost;
+
     const confirmationDetails: OrderConfirmationDetails = {
       fullName: `${formValues.firstName} ${formValues.lastName}`.trim(),
       email: formValues.email,
@@ -156,9 +163,9 @@ const Checkout = () => {
         quantity: item.quantity,
         lineTotal: item.product.price * item.quantity,
       })),
-      subtotal: totalPrice,
+      subtotal,
       shippingCost,
-      total: grandTotal,
+      total: totalAmount,
     };
 
     setIsSubmitting(true);
@@ -172,7 +179,7 @@ const Checkout = () => {
         city: formValues.city,
         zip_code: formValues.zip,
         country: formValues.country,
-        shipping_cost: shippingCost,
+        total_amount: totalAmount,
         items: state.items.map((item) => ({
           product_id: item.productId,
           quantity: item.quantity,

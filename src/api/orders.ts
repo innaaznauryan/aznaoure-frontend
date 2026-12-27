@@ -9,7 +9,7 @@ export interface CreateOrderPayload {
   city: string;
   zip_code: string;
   country: string;
-  shipping_cost: number;
+  total_amount: number;
   items: Array<{
     product_id: string;
     quantity: number;
