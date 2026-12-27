@@ -175,13 +175,26 @@ export const CartDrawer = () => {
                       key={item.productId}
                       className="flex gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-border last:border-0"
                     >
-                      <img
-                        src={item.product.image}
-                        alt={item.product.name[lang]}
-                        className="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-sm flex-shrink-0"
-                      />
+                      <Link
+                        to={`/product/${item.product.id}`}
+                        onClick={closeCart}
+                        className="flex-shrink-0"
+                      >
+                        <img
+                          src={item.product.image}
+                          alt={item.product.name[lang]}
+                          className="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-sm"
+                        />
+                      </Link>
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-serif text-base sm:text-lg break-words">{item.product.name[lang]}</h3>
+                        <Link
+                          to={`/product/${item.product.id}`}
+                          onClick={closeCart}
+                        >
+                          <h3 className="font-serif text-base sm:text-lg break-words hover:text-primary transition-colors">
+                            {item.product.name[lang]}
+                          </h3>
+                        </Link>
                         <p className="text-muted-foreground text-xs sm:text-sm capitalize">
                           {categories[item.product.category].name[lang]}
                         </p>
