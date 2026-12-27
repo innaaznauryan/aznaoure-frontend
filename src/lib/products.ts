@@ -9,6 +9,7 @@ export interface Product {
   id: string;
   name: TranslatedString;
   price: number;
+  discounted_price?: number | null;
   category: Category;
   image: string;
   description: TranslatedString;

@@ -60,7 +60,7 @@ const ProductDetail = () => {
               "@type": "Offer",
               url: `https://aznaoure.com/product/${product.id}`,
               priceCurrency: "AMD",
-              price: product.price,
+              price: product.discounted_price ?? product.price,
               availability: product.available > 0
                 ? "https://schema.org/InStock"
                 : "https://schema.org/OutOfStock",

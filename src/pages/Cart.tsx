@@ -200,8 +200,19 @@ const Cart = () => {
                             </p>
                           )}
                         </div>
-                        <p className="font-serif text-lg sm:text-xl mt-2 sm:mt-0">
-                          {formatPrice(item.product.price * item.quantity)}
+                        <p className="font-serif text-lg sm:text-xl mt-2 sm:mt-0 text-right">
+                          {item.product.discounted_price != null ? (
+                            <span className="flex flex-col items-end gap-0.5">
+                              <span className="text-sm font-sans text-muted-foreground line-through">
+                                {formatPrice(item.product.price * item.quantity)}
+                              </span>
+                              <span>
+                                {formatPrice(item.product.discounted_price * item.quantity)}
+                              </span>
+                            </span>
+                          ) : (
+                            formatPrice(item.product.price * item.quantity)
+                          )}
                         </p>
                       </div>
 

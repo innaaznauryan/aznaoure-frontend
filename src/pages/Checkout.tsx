@@ -144,7 +144,8 @@ const Checkout = () => {
     if (isSubmitting || hasStockIssues || isCheckingAvailability) return;
 
     const subtotal = state.items.reduce(
-      (sum, item) => sum + item.product.price * item.quantity,
+      (sum, item) =>
+        sum + (item.product.discounted_price ?? item.product.price) * item.quantity,
       0
     );
     const shippingCost = subtotal < 25_000 ? 1_000 : 0;
@@ -161,7 +162,7 @@ const Checkout = () => {
         id: item.productId,
         name: item.product.name[lang],
         quantity: item.quantity,
-        lineTotal: item.product.price * item.quantity,
+        lineTotal: (item.product.discounted_price ?? item.product.price) * item.quantity,
       })),
       subtotal,
       shippingCost,
@@ -183,7 +184,7 @@ const Checkout = () => {
         items: state.items.map((item) => ({
           product_id: item.productId,
           quantity: item.quantity,
-          unit_price: item.product.price,
+          unit_price: item.product.discounted_price ?? item.product.price,
         })),
       });
       setOrderConfirmation(confirmationDetails);
@@ -503,8 +504,19 @@ const Checkout = () => {
                         </p>
                       )}
                     </div>
-                    <p className="font-medium text-sm sm:text-base flex-shrink-0">
-                      {formatPrice(item.product.price * item.quantity)}
+                    <p className="font-medium text-sm sm:text-base flex-shrink-0 text-right">
+                      {item.product.discounted_price != null ? (
+                        <span className="flex flex-col items-end gap-0.5">
+                          <span className="text-xs font-normal text-muted-foreground line-through">
+                            {formatPrice(item.product.price * item.quantity)}
+                          </span>
+                          <span>
+                            {formatPrice(item.product.discounted_price * item.quantity)}
+                          </span>
+                        </span>
+                      ) : (
+                        formatPrice(item.product.price * item.quantity)
+                      )}
                     </p>
                   </div>
                 ))}

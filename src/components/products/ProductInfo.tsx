@@ -33,7 +33,16 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
         {product.name[lang]}
       </h1>
       <p className="font-serif text-2xl sm:text-3xl text-primary mb-4 sm:mb-6">
-        {formatPrice(product.price)}
+        {product.discounted_price != null ? (
+          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="text-base sm:text-lg text-muted-foreground line-through">
+              {formatPrice(product.price)}
+            </span>
+            <span>{formatPrice(product.discounted_price)}</span>
+          </span>
+        ) : (
+          formatPrice(product.price)
+        )}
       </p>
 
       <p

@@ -191,7 +191,16 @@ export const CartDrawer = () => {
                           </p>
                         )}
                         <p className="font-medium mt-1 text-sm sm:text-base">
-                          {formatPrice(item.product.price)}
+                          {item.product.discounted_price != null ? (
+                            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                              <span className="text-muted-foreground line-through">
+                                {formatPrice(item.product.price)}
+                              </span>
+                              <span>{formatPrice(item.product.discounted_price)}</span>
+                            </span>
+                          ) : (
+                            formatPrice(item.product.price)
+                          )}
                         </p>
                         <div className="flex items-center gap-2 sm:gap-3 mt-3">
                           <button

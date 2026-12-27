@@ -59,7 +59,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const items = user ? cartQuery.data ?? [] : [];
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
+    (sum, item) =>
+      sum + (item.product.discounted_price ?? item.product.price) * item.quantity,
     0
   );
   const hasStockIssues = items.some((item) => item.quantity > item.product.available);

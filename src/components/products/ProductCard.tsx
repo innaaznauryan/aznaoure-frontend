@@ -72,7 +72,18 @@ export const ProductCard = ({ product, index = 0 }: ProductCardProps) => {
           </h3>
         </Link>
         <div className="flex items-center justify-between">
-          <p className="font-sans text-sm sm:text-base lg:text-lg">{formatPrice(product.price)}</p>
+          <p className="font-sans text-sm sm:text-base lg:text-lg">
+            {product.discounted_price != null ? (
+              <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="text-muted-foreground line-through">
+                  {formatPrice(product.price)}
+                </span>
+                <span>{formatPrice(product.discounted_price)}</span>
+              </span>
+            ) : (
+              formatPrice(product.price)
+            )}
+          </p>
         </div>
       </div>
     </article>
