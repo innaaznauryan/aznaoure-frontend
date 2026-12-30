@@ -129,10 +129,10 @@
   },
   "policies": {
     "business": {
-      "legalNameLabel": "Legal Name",
+      "legalNameLabel": "Legal Name:",
       "legalName": "Sole Proprietor Gayane Avetisyan",
-      "tinLabel": "TIN",
-      "addressLabel": "Address",
+      "tinLabel": "TIN:",
+      "addressLabel": "Address:",
       "address": "Bagrevand 45/9, Yerevan, Armenia"
     }
   },

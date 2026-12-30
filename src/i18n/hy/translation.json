@@ -129,10 +129,10 @@
   },
   "policies": {
     "business": {
-      "legalNameLabel": "Իրավաբանական անուն",
+      "legalNameLabel": "Իրավաբանական անուն՝",
       "legalName": "ԱՁ Գայանե Ավետիսյան",
-      "tinLabel": "ՀՎՀՀ",
-      "addressLabel": "Հասցե",
+      "tinLabel": "ՀՎՀՀ՝",
+      "addressLabel": "Հասցե՝",
       "address": "Բագրևանդ 45/9, Երևան, Հայաստան"
     }
   },

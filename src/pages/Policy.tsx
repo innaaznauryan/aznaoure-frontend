@@ -63,15 +63,21 @@ const Policy = ({ policy }: PolicyProps) => {
             <ReactMarkdown>{content}</ReactMarkdown>
 
             {isTerms && (
-              <p className="mt-8 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
-                <strong>{t("policies.business.legalNameLabel")}:</strong>{" "}
-                {t("policies.business.legalName")}
-                <span className="mx-2">·</span>
-                <strong>{t("policies.business.tinLabel")}:</strong>{" "}
-                26784115
-                <span className="mx-2">·</span>
-                <strong>{t("policies.business.addressLabel")}:</strong>{" "}
-                {t("policies.business.address")}
+              <p className="mt-8 flex flex-col gap-2 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2">
+                <span>
+                  <strong>{t("policies.business.legalNameLabel")}</strong>{" "}
+                  {t("policies.business.legalName")}
+                </span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
+                <span>
+                  <strong>{t("policies.business.tinLabel")}</strong>{" "}
+                  26784115
+                </span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
+                <span>
+                  <strong>{t("policies.business.addressLabel")}</strong>{" "}
+                  {t("policies.business.address")}
+                </span>
               </p>
             )}
           </div>
